@@ -1,5 +1,16 @@
 # Changelog
 
+## V3.2 preview — 2026-12-01
+- Publish fixed remote configuration at `preview/RulePilot.conf`, with self-referencing update-url. Stable channel remains unpublished.
+- Separate Apple certificates/update/time, store direct candidates, mainland iCloud and region-sensitive relay endpoints. Remove legacy bag.itunes.apple.com forced proxy; gateway and relay stay proxy candidates.
+- Explicitly reject Google app attribution/analytics endpoints; retain legacy ad/telemetry baseline. Full optional telemetry profiles remain pending.
+- Route exit diagnostics explicitly, add Huya, developer and gaming services, preserve Steam mainland rules before overseas Steam routing.
+- Refresh the public baseline from Johnshall/Moshel source blob b794570d3cebcbd2a1edf605c637065c0d729f92, licensed CC BY-SA 4.0. This is not an exact copy of the previous private snapshot. Omit personal cloud-host exception and all logs, credentials, and certificates.
+- Preserve V3.1 DNS parameters and disabled MITM. Remote sets remain external; archived sets are compatibility dependencies.
+- Published file verified by repository readback: 55,791 rules/references, zero duplicate exact rule keys, 28/28 local domain match checks. These do not emulate remote rules, client DNS, or runtime behavior.
+- Rollback: retain the prior local V3.1 file. First import the preview URL once, then use config update. Do not auto-promote preview to stable.
+
+
 ## V3.1 candidate — 2026-11-30
 - Group domestic service rules by ecosystem and separate precise system exceptions.
 - Add reviewed candidate routes for WeChat resources, Apple services, gaming platforms, and domestic static resources.
