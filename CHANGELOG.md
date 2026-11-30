@@ -1,5 +1,10 @@
 # Changelog
 
+## V3.2.1 preview — 2026-12-01
+- Add an early essential-service compatibility section with exact DIRECT exceptions for `ac.dun.163yun.com` and `wanproxy.127.net` ahead of local and external advertising rules.
+- Target a reported NetEase Cloud Music startup slowdown associated with repeated rejected requests; causal link and runtime improvement remain unverified. The rest of the rules, DNS, IPv6, remote references and update URL are unchanged.
+- Verify two exact first-match exceptions and full repository readback. No stable release promotion; retain previous local configuration for rollback.
+
 ## V3.2 preview — 2026-12-01
 - Publish fixed remote configuration at `preview/RulePilot.conf`, with self-referencing update-url. Stable channel remains unpublished.
 - Separate Apple certificates/update/time, store direct candidates, mainland iCloud and region-sensitive relay endpoints. Remove legacy bag.itunes.apple.com forced proxy; gateway and relay stay proxy candidates.
