@@ -11,7 +11,13 @@ Intelligent Shadowrocket Rule Management
 - 默认不启用 HTTPS 解密，不收集访问日志或节点凭据。
 
 ## 当前状态
-初始化阶段。已有个人使用的 V3 原型，公开发布版仍需来源与许可核查、配置脱敏、模块重构及客户端验证。当前没有可订阅的正式配置。
+已发布 V3.2 公开测试版（尚非稳定版）。首次添加以下远程配置地址，后续可在 Shadowrocket 配置菜单中更新。请保留此前可用配置用于回退。
+
+```
+https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf
+```
+
+公开版本基于更新后的 Johnshall 快照，并非个人 V3.1 文件的逐字复制。该配置的衍生内容按 CC BY-SA 4.0 发布，第三方远程规则保留原许可证。客户端编译、远程规则冲突、DNS 出口与实际业务可用性仍待验证。
 
 ## 路线图
 1. 规则来源清单与独立模块结构。
