@@ -1,5 +1,10 @@
 # Changelog
 
+## V3.2.2 preview — 2026-12-01
+- Add an exact DIRECT exception for `dig.bdurl.net` in the early essential-service compatibility layer to test ByteDance HTTPDNS compatibility. This precedes external ad filters; application DNS behavior and privacy impact remain to be tested.
+- Add an exact DIRECT route for `lf3-effectcdn-tos.byteeffecttos.com` in targeted business compatibility to avoid unnecessary proxy routing for effect resources. Do not broaden either exception to a parent domain.
+- Preserve V3.2.1 NetEase fixes and all other rules, DNS, IPv6, remote references and fixed update URL. Local first-match tests passed for all four exceptions; complete config readback verified. Runtime improvement and remote-set audit remain pending.
+
 ## V3.2.1 preview — 2026-12-01
 - Add an early essential-service compatibility section with exact DIRECT exceptions for `ac.dun.163yun.com` and `wanproxy.127.net` ahead of local and external advertising rules.
 - Target a reported NetEase Cloud Music startup slowdown associated with repeated rejected requests; causal link and runtime improvement remain unverified. The rest of the rules, DNS, IPv6, remote references and update URL are unchanged.
