@@ -1,5 +1,10 @@
 # Changelog
 
+## V3.2.3 preview — 2026-12-01
+- Add 15 exact DIRECT routes for Apple Account authentication, observed App Store transaction/download/update endpoints and device validation, informed by the latest local log and [Apple enterprise network documentation](https://support.apple.com/en-us/101555).
+- Test consistent local egress for account switching; preserve existing region-sensitive media, Private Relay, iCloud, DNS, IPv6 and prior compatibility rules. Avoid broad Apple suffix overrides.
+- Local first-match tests passed for 15 new routes; 15 existing representative rule outcomes unchanged. Full config readback verified, no duplicate exact keys. External rule-set evaluation and actual account switching remain pending.
+
 ## V3.2.2 preview — 2026-12-01
 - Add an exact DIRECT exception for `dig.bdurl.net` in the early essential-service compatibility layer to test ByteDance HTTPDNS compatibility. This precedes external ad filters; application DNS behavior and privacy impact remain to be tested.
 - Add an exact DIRECT route for `lf3-effectcdn-tos.byteeffecttos.com` in targeted business compatibility to avoid unnecessary proxy routing for effect resources. Do not broaden either exception to a parent domain.
