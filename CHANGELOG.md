@@ -1,5 +1,11 @@
 # Changelog
 
+## V3.2.4 preview — 2026-12-03
+- Add an exact DIRECT exception for Alibaba CDN HTTPDNS (`umc.danuoyi.alicdn.com`) before advertising filters, based on repeated rejection bursts and the [Alibaba developer documentation](https://developer.alibaba.com/docs/doc.htm?articleId=108676&docType=1&treeId=780). App-managed DNS may bypass configured resolver policy; runtime and privacy impact remain pending.
+- Add seven exact Apple compatibility routes for authentication-related, store, certificate, associated-domain and update services. Preserve existing region-sensitive Apple routes and Private Relay.
+- Add three explicit PROXY routes for observed Meta hosts after the ad filters. No broad suffix overrides or changes to DNS, IPv6, prior compatibility rules, remote dependencies or fixed update URL.
+- Validate 11 new local domain matches, 20 representative unchanged local matches, zero duplicate exact keys and full configuration readback. Remote-set expansion and runtime testing remain pending. No stable promotion.
+
 ## V3.2.3 preview — 2026-12-01
 - Add 15 exact DIRECT routes for Apple Account authentication, observed App Store transaction/download/update endpoints and device validation, informed by the latest local log and [Apple enterprise network documentation](https://support.apple.com/en-us/101555).
 - Test consistent local egress for account switching; preserve existing region-sensitive media, Private Relay, iCloud, DNS, IPv6 and prior compatibility rules. Avoid broad Apple suffix overrides.
