@@ -11,7 +11,7 @@ Intelligent Shadowrocket Rule Management
 - 默认不启用 HTTPS 解密，不收集访问日志或节点凭据。
 
 ## 当前状态
-已发布 V3.2.3 公开测试版（尚非稳定版）。保留此前网易云音乐与字节服务兼容修复，新增 Apple 账号认证及商店相关接口精确直连规则；账号切换修复效果仍待真机确认。首次添加以下远程配置地址，后续可在 Shadowrocket 配置菜单中更新。请保留此前可用配置用于回退。
+已发布 V3.2.4 公开测试版（尚非稳定版）。保留此前兼容修复，新增阿里云 HTTPDNS、Apple 服务精确直连及 Meta 服务分类；本轮运行效果与隐私影响仍待真机确认。首次添加以下远程配置地址，后续可在 Shadowrocket 配置菜单中更新。请保留此前可用配置用于回退。
 
 ```
 https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf
