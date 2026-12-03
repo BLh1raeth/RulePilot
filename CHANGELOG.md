@@ -1,5 +1,11 @@
 # Changelog
 
+## V3.2.7 preview — 2026-12-04
+- Restore first-match REJECT for 24 ad/telemetry hosts that were shadowed by earlier broad PROXY suffixes in the overseas compatibility layer (`amazon.com`, `amazon.de`, `yahoo.com`, `bing.com`, `linkedin.com`, `mozilla.org`, `go.com`, `disneyplus.com`, `a2z.com`) and by Apple DIRECT suffixes (`mzstatic.com`, `apple.com.cn`). Add exact `DOMAIN-SUFFIX` REJECT entries in the early targeted advertising section; leave the original Johnshall snapshot lines unchanged.
+- Remove three invalid `IP-CIDR` entries with host bits set (`117.139.18.141/22`, `123.125.117.0/22`, `183.221.247.189/22`) that duplicated the correctly written networks on the preceding lines.
+- Preserve DNS, IPv6, MITM, remote dependencies and fixed update URL. No raw logs or private connection data published.
+- 24 restored first-match REJECT checks and representative local-domain regression comparisons passed; 55,848 rules/references, zero conflicting exact keys (24 intentional snapshot duplicates of the restored hosts). Remote contents not expanded; no stable promotion.
+
 ## V3.2.6 preview — 2026-12-04
 - Add exact DIRECT candidates for `youpin.img898.com`, `workbuddy-space-static.codebuddy.work`, and `electric-shop.yaoguo.com` in the early compatibility layer, based on repeated proxy fallback or mixed routing in two local SQLite logs. Runtime performance and service compatibility remain unverified.
 - Preserve all prior rules, including Huya ad/P2P filters and Jielong exceptions, DNS, IPv6, MITM, remote dependencies and fixed update URL. No raw logs or private connection data published.

@@ -11,7 +11,7 @@ Intelligent Shadowrocket Rule Management
 - 默认不启用 HTTPS 解密，不收集访问日志或节点凭据。
 
 ## 当前状态
-已发布 V3.2.6 公开测试版（尚非稳定版）。新增悠悠有品、WorkBuddy 和虎牙商城三个精确资源域名直连候选；保留 V3.2.5 接龙管家修复及现有广告拦截。实际业务效果待真机复测。
+已发布 V3.2.7 公开测试版（尚非稳定版）。修复 24 条被宽后缀提前命中而失效的广告/遥测 REJECT 规则，并删除 3 条 host bits 非法且与上一行重复的 IP-CIDR；保留 V3.2.6 国内资源直连候选及现有广告拦截。实际业务效果待真机复测。
 
 ```
 https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf
