@@ -1,5 +1,10 @@
 # Changelog
 
+## V3.2.6 preview — 2026-12-04
+- Add exact DIRECT candidates for `youpin.img898.com`, `workbuddy-space-static.codebuddy.work`, and `electric-shop.yaoguo.com` in the early compatibility layer, based on repeated proxy fallback or mixed routing in two local SQLite logs. Runtime performance and service compatibility remain unverified.
+- Preserve all prior rules, including Huya ad/P2P filters and Jielong exceptions, DNS, IPv6, MITM, remote dependencies and fixed update URL. No raw logs or private connection data published.
+- Three new first-match checks and 23 representative local/first-opaque-boundary regression comparisons passed; 55,827 rules/references, zero duplicate exact keys. Remote contents not expanded; no stable promotion.
+
 ## V3.2.5 preview — 2026-12-03
 - Add exact DIRECT routes for `api.jielong.com`, `resoure-cos.jielong.com`, and `jielong-file-cos.jielong.com` after observed split routing and reported image upload timeout. Client upload retest pending; causality not yet confirmed.
 - Keep all ad rules, DNS, IPv6, MITM, remote references and update URL unchanged. Three new first-match checks and 20 representative local/first-opaque-boundary regression comparisons passed; remote contents not expanded.
