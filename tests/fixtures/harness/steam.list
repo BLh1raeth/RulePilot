@@ -1,0 +1,3 @@
+# RULE-SET fixture
+DOMAIN-SUFFIX,steamchina.com,DIRECT
+DOMAIN,dl.steam.example.cn,DIRECT

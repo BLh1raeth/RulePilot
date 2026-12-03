@@ -1,5 +1,8 @@
 # Changelog
 
+## Tooling — 2026-12-04
+- Add `tools/harness`, an offline first-match simulator and static checker for the Shadowrocket configuration (remote-set expansion, CIDR host-bit checks, duplicate and shadowing detection, representative domain expectations). Cache is gitignored. Does not replace client, DNS-leak or compile tests.
+
 ## V3.2.7 preview — 2026-12-04
 - Restore first-match REJECT for 24 ad/telemetry hosts that were shadowed by earlier broad PROXY suffixes in the overseas compatibility layer (`amazon.com`, `amazon.de`, `yahoo.com`, `bing.com`, `linkedin.com`, `mozilla.org`, `go.com`, `disneyplus.com`, `a2z.com`) and by Apple DIRECT suffixes (`mzstatic.com`, `apple.com.cn`). Add exact `DOMAIN-SUFFIX` REJECT entries in the early targeted advertising section; leave the original Johnshall snapshot lines unchanged.
 - Remove three invalid `IP-CIDR` entries with host bits set (`117.139.18.141/22`, `123.125.117.0/22`, `183.221.247.189/22`) that duplicated the correctly written networks on the preceding lines.

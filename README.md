@@ -26,6 +26,20 @@ https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.con
 4. 审核候选配置、版本发布和回滚。
 5. 上游更新检查；不未经审核自动修改正在运行的配置。
 
+
+## 离线规则检查
+`tools/harness` 在本机模拟 Shadowrocket 的自上而下首次匹配（展开远程 RULE-SET / DOMAIN-SET），并检查非法 CIDR、精确重复、规则遮蔽和一批代表性域名的预期策略。静态检查不能替代真机、DNS 泄漏或客户端编译测试。远程列表缓存在 `tools/harness/cache/`（已 gitignore）。存在 fail 时退出码为 1。
+
+```
+python3 -m tools.harness check preview/RulePilot.conf
+python3 -m tools.harness check preview/RulePilot.conf --json report.json
+python3 -m tools.harness check preview/RulePilot.conf --offline
+python3 -m tools.harness match preview/RulePilot.conf metrics.mzstatic.com
+python3 -m unittest tests.test_harness tests.test_audit
+```
+
+GitHub Actions 未接入；若要做每日检查，在本机或任意 runner 上跑上述 `check --json` 即可。
+
 ## 来源与致谢
 - [Johnshall](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever)：原型的基础与广告规则来源，CC BY-SA 4.0。
 - [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)：专项规则集参考，GPL-2.0；已归档，不视为持续维护的来源。

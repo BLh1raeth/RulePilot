@@ -1,0 +1,223 @@
+"""CLI: python3 -m tools.harness check path/to/RulePilot.conf"""
+import argparse
+import json
+import os
+import sys
+import time
+from collections import Counter
+
+from .engine import Rule, Engine, parse_conf, parse_remote
+from . import remote as R, checks as C
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_CACHE = os.path.join(HERE, 'cache')
+DEFAULT_EXPECT = os.path.join(HERE, 'expectations.tsv')
+UNSUPPORTED = ('USER-AGENT', 'URL-REGEX', 'PROCESS-NAME', 'DST-PORT', 'SRC-IP-CIDR', 'IP-ASN')
+
+
+def build(conf_path, cache, offline, max_age, findings, remote_info):
+    with open(conf_path, encoding='utf-8') as fh:
+        text = fh.read()
+    items, errs = parse_conf(text)
+    for ln, m in errs:
+        findings.append(C.F('fail', 'syntax', m, line=ln))
+    findings += C.check_cidr(items)
+    conf_dir = os.path.dirname(os.path.abspath(conf_path))
+    rules, order = [], 0
+    for it in items:
+        k = it['kind']
+        if k in ('RULE-SET', 'DOMAIN-SET'):
+            url = it['value']
+            res = R.fetch(url, cache, offline, max_age, conf_dir=conf_dir)
+            ents, bad = parse_remote(res['body'], k) if res['body'] else ([], [])
+            kinds = Counter(e[0] for e in ents)
+            info = dict(
+                url=url, type=k, policy=it['policy'], line=it['line'], status=res['status'],
+                bytes=res.get('bytes'), entries=len(ents), kinds=dict(kinds),
+                bad_lines=len(bad), bad_examples=bad[:3], from_cache=res.get('from_cache'),
+                fetched_at=res.get('fetched_at'), last_modified=res.get('last_modified'),
+                error=res.get('error'))
+            remote_info.append(info)
+            if res['status'] != 200 or not res['body']:
+                findings.append(C.F('fail', 'remote-unavailable',
+                                    '%s -> %s %s' % (url, res['status'], res.get('error') or ''),
+                                    line=it['line']))
+            elif not ents:
+                findings.append(C.F('fail', 'remote-empty', 'no usable entries: ' + url, line=it['line']))
+            else:
+                if res.get('error'):
+                    findings.append(C.F('warn', 'remote-stale-cache',
+                                        '%s (%s)' % (url, res['error']), line=it['line']))
+                if bad and len(bad) > 0.02 * (len(ents) + len(bad)):
+                    findings.append(C.F('fail', 'remote-format',
+                                        '%s declared %s but %d/%d lines unparseable, e.g. %r' % (
+                                            url, k, len(bad), len(ents) + len(bad), bad[0]),
+                                        line=it['line']))
+                elif bad:
+                    findings.append(C.F('warn', 'remote-format',
+                                        '%s: %d unparseable lines, e.g. %r' % (url, len(bad), bad[0]),
+                                        line=it['line']))
+                if k == 'DOMAIN-SET' and kinds.get('DOMAIN-SUFFIX', 0) + kinds.get('DOMAIN', 0) < len(ents):
+                    findings.append(C.F('warn', 'remote-type',
+                                        'DOMAIN-SET contains non-domain entries: ' + url, line=it['line']))
+                ua = kinds.get('USER-AGENT', 0) + kinds.get('URL-REGEX', 0)
+                if ua:
+                    findings.append(C.F('info', 'remote-unsupported',
+                                        '%d USER-AGENT/URL-REGEX entries ignored in %s' % (ua, url),
+                                        line=it['line']))
+                ad = R.age_days(res.get('last_modified'))
+                if ad is not None and ad > 180:
+                    findings.append(C.F('warn', 'remote-old',
+                                        '%s Last-Modified %.0f days ago' % (url, ad), line=it['line']))
+            short = url.rsplit('/', 1)[-1]
+            for kind, val, rl in ents:
+                if kind in UNSUPPORTED:
+                    continue
+                rules.append(Rule(order, kind, val, it['policy'], '%s#L%d' % (short, rl), rl, url))
+                order += 1
+        elif k in UNSUPPORTED:
+            findings.append(C.F('info', 'unsupported', '%s not simulated' % k, line=it['line']))
+        else:
+            rules.append(Rule(order, k, it['value'], it['policy'], 'L%d' % it['line'],
+                              it['line'], 'local', it['opts']))
+            order += 1
+    return items, rules
+
+
+def load_expect(path):
+    out = []
+    with open(path, encoding='utf-8') as fh:
+        lines = list(fh)
+    for i, ln in enumerate(lines, 1):
+        if not ln.strip() or ln.startswith('#'):
+            continue
+        p = ln.rstrip('\n').split('\t')
+        if len(p) < 3:
+            continue
+        out.append(dict(host=p[0], expect=p[1].upper(), level=p[2].lower(),
+                        note=p[3] if len(p) > 3 else '', line=i))
+    return out
+
+
+def run_expect(engine, exps):
+    res = []
+    for e in exps:
+        m = engine.match(e['host'])
+        got, r = m['policy'], m['rule']
+        ok = got == e['expect']
+        lvl = 'pass' if ok else ('fail' if e['level'] == 'fail' else 'warn')
+        rule_s = None
+        if r:
+            rule_s = '%s%s [%s]' % (r.kind, ',' + r.value if r.value else '', r.src)
+        res.append(dict(host=e['host'], expect=e['expect'], got=got, status=lvl,
+                        pending_geoip=m['pending'], rule=rule_s, level=e['level'], note=e['note']))
+    return res
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='python3 -m tools.harness')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    c = sub.add_parser('check', help='static checks + expectation regressions')
+    c.add_argument('conf')
+    c.add_argument('--expect', default=DEFAULT_EXPECT)
+    c.add_argument('--cache', default=DEFAULT_CACHE)
+    c.add_argument('--offline', action='store_true', help='use cached remote lists only')
+    c.add_argument('--max-age', type=int, default=0, help='reuse cache younger than N seconds')
+    c.add_argument('--json', metavar='FILE', help="write JSON report ('-' = stdout, suppresses text)")
+    c.add_argument('--max-examples', type=int, default=8)
+    q = sub.add_parser('match', help='explain the first-match policy for one host')
+    q.add_argument('conf')
+    q.add_argument('host')
+    q.add_argument('--ip')
+    q.add_argument('--country')
+    q.add_argument('--cache', default=DEFAULT_CACHE)
+    q.add_argument('--offline', action='store_true')
+    q.add_argument('--max-age', type=int, default=0)
+    a = ap.parse_args(argv)
+    t0 = time.time()
+    findings, rinfo = [], []
+    items, rules = build(a.conf, a.cache, a.offline, a.max_age, findings, rinfo)
+    eng = Engine(rules)
+    if a.cmd == 'match':
+        m = eng.match(a.host, getattr(a, 'ip', None), getattr(a, 'country', None))
+        r = m['rule']
+        print(a.host, '->', m['policy'], '| rule:',
+              r and '%s,%s,%s [%s]' % (r.kind, r.value, r.policy, r.src),
+              '| geoip/ip rule pending' if m['pending'] else '')
+        return 0
+    findings += C.check_dupes(rules)
+    pairs, redundant = C.check_shadow(rules)
+    findings += C.shadow_findings(pairs)
+    exps = run_expect(eng, load_expect(a.expect)) if os.path.exists(a.expect) else []
+    for e in exps:
+        if e['status'] != 'pass':
+            findings.append(C.F(
+                e['status'], 'expect-' + e['expect'].lower(),
+                '%s expected %s got %s via %s%s%s' % (
+                    e['host'], e['expect'], e['got'], e['rule'],
+                    ' (GEOIP/IP pending)' if e['pending_geoip'] else '',
+                    ' ' + e['note'] if e['note'] else ''),
+                host=e['host']))
+    elapsed = time.time() - t0
+    cnt = Counter(f['level'] for f in findings)
+    rep = dict(
+        conf=os.path.abspath(a.conf),
+        generated=time.strftime('%Y-%m-%d %H:%M:%S %z'),
+        elapsed_s=round(elapsed, 2),
+        rules_total=len(rules),
+        rules_local=sum(1 for r in rules if r.origin == 'local'),
+        remote=rinfo,
+        redundant_same_policy_shadows=redundant,
+        counts=dict(fail=cnt['fail'], warn=cnt['warn'], info=cnt['info']),
+        expectations=dict(
+            total=len(exps),
+            passed=sum(e['status'] == 'pass' for e in exps),
+            failed=sum(e['status'] == 'fail' for e in exps),
+            warned=sum(e['status'] == 'warn' for e in exps),
+            results=exps),
+        findings=findings)
+    if a.json:
+        s = json.dumps(rep, indent=1, ensure_ascii=False, default=str)
+        if a.json == '-':
+            print(s)
+        else:
+            with open(a.json, 'w', encoding='utf-8') as fh:
+                fh.write(s)
+    if a.json != '-':
+        text_report(rep, a.max_examples)
+    return 1 if cnt['fail'] else 0
+
+
+def text_report(rep, mx):
+    print('RulePilot harness report  %s  (%.1fs)' % (rep['conf'], rep['elapsed_s']))
+    print('flattened rules: %d (local %d, from remote %d)' % (
+        rep['rules_total'], rep['rules_local'], rep['rules_total'] - rep['rules_local']))
+    print('\nREMOTE SETS')
+    if not rep['remote']:
+        print('  (none)')
+    for r in rep['remote']:
+        short = r['url']
+        for prefix in ('master/rule/', 'main/'):
+            if prefix in short:
+                short = short.split(prefix, 1)[-1]
+        print('  L%-6d %-10s %-6s HTTP %s  %7d entries  %s%s' % (
+            r['line'], r['type'], r['policy'], r['status'], r['entries'], short,
+            '  [cache]' if r['from_cache'] else ''))
+    e = rep['expectations']
+    print('\nEXPECTATIONS: %d total, %d pass, %d FAIL, %d warn' % (
+        e['total'], e['passed'], e['failed'], e['warned']))
+    print('same-policy redundant shadows (info only): %d' % rep['redundant_same_policy_shadows'])
+    by = {}
+    for f in rep['findings']:
+        by.setdefault((f['level'], f['code']), []).append(f)
+    rank = {'fail': 0, 'warn': 1, 'info': 2}
+    for (lv, code), fs in sorted(by.items(), key=lambda x: (rank[x[0][0]], x[0][1])):
+        total = sum(f.get('count', 1) for f in fs)
+        print('\n[%s] %s  (%d)' % (lv.upper(), code, total))
+        for f in fs[:mx]:
+            print('   %s%s' % ('L%d: ' % f['line'] if f.get('line') else '', f['msg']))
+        if len(fs) > mx:
+            print('   ... %d more' % (len(fs) - mx))
+    c = rep['counts']
+    print('\nSUMMARY: %d fail, %d warn, %d info -> %s' % (
+        c['fail'], c['warn'], c['info'], 'FAIL' if c['fail'] else 'OK'))

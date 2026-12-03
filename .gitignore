@@ -240,3 +240,6 @@ __marimo__/
 /audit-output/
 *.local.conf
 *.private.conf
+
+# Harness remote-list cache (fetched lists, not source)
+tools/harness/cache/

@@ -1,0 +1,4 @@
+# DOMAIN-SET fixture (leading-dot = suffix)
+.tracker.example
+.metrics.mzstatic.com
+ad.example.org

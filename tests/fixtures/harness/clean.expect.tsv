@@ -1,0 +1,7 @@
+# host	expect	level	note
+www.qq.com	DIRECT	fail
+www.google.com	PROXY	fail
+c.amazon-adsystem.com	REJECT	fail
+metrics.mzstatic.com	REJECT	fail
+a1.mzstatic.com	DIRECT	fail
+unknown.example	PROXY	fail

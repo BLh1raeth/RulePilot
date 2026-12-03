@@ -1,0 +1,123 @@
+# host<TAB>expected policy<TAB>fail|warn<TAB>note   (warn = uncertain; never breaks the build)
+# --- CN, expect DIRECT ---
+qq.com	DIRECT	fail
+www.baidu.com	DIRECT	fail
+www.taobao.com	DIRECT	fail
+www.bilibili.com	DIRECT	fail
+www.apple.com.cn	DIRECT	fail
+www.icloud.com.cn	DIRECT	fail
+www.jd.com	DIRECT	fail
+weibo.com	DIRECT	fail
+www.zhihu.com	DIRECT	fail
+www.163.com	DIRECT	fail
+www.sina.com.cn	DIRECT	fail
+www.alipay.com	DIRECT	fail
+www.tmall.com	DIRECT	fail
+mp.weixin.qq.com	DIRECT	fail
+www.douyin.com	DIRECT	fail
+www.xiaohongshu.com	DIRECT	fail
+www.youku.com	DIRECT	fail
+www.iqiyi.com	DIRECT	fail
+v.qq.com	DIRECT	fail
+music.163.com	DIRECT	fail
+www.meituan.com	DIRECT	fail
+www.pinduoduo.com	DIRECT	fail
+www.csdn.net	DIRECT	fail
+www.cnblogs.com	DIRECT	fail
+www.gov.cn	DIRECT	fail
+www.12306.cn	DIRECT	fail
+www.mi.com	DIRECT	fail
+www.huawei.com	DIRECT	fail
+www.aliyun.com	DIRECT	fail
+cloud.tencent.com	DIRECT	fail
+www.sohu.com	DIRECT	fail
+www.ctrip.com	DIRECT	fail
+www.kuaishou.com	DIRECT	fail
+www.douban.com	DIRECT	fail
+www.toutiao.com	DIRECT	fail
+www.cctv.com	DIRECT	fail
+www.xinhuanet.com	DIRECT	fail
+www.ele.me	DIRECT	fail
+store.steampowered.com.8686c.com	DIRECT	warn	steam CN mirror; low confidence
+mzstatic.com	DIRECT	warn	Apple store images are intentionally DIRECT in sec 03? verify
+a1.mzstatic.com	DIRECT	warn	Apple CN CDN; depends on design
+# --- Overseas, expect PROXY ---
+www.google.com	PROXY	fail
+www.youtube.com	PROXY	fail
+github.com	PROXY	fail
+www.openai.com	PROXY	fail
+chatgpt.com	PROXY	fail
+claude.ai	PROXY	fail
+api.anthropic.com	PROXY	fail
+telegram.org	PROXY	fail
+x.com	PROXY	fail
+twitter.com	PROXY	fail
+www.facebook.com	PROXY	fail
+www.instagram.com	PROXY	fail
+www.wikipedia.org	PROXY	fail
+en.wikipedia.org	PROXY	fail
+www.reddit.com	PROXY	fail
+www.netflix.com	PROXY	fail
+www.whatsapp.com	PROXY	fail
+discord.com	PROXY	fail
+www.twitch.tv	PROXY	fail
+medium.com	PROXY	fail
+www.dropbox.com	PROXY	fail
+gemini.google.com	PROXY	fail
+www.perplexity.ai	PROXY	fail
+huggingface.co	PROXY	fail
+www.nytimes.com	PROXY	fail
+www.bbc.com	PROXY	fail
+stackoverflow.com	PROXY	fail
+raw.githubusercontent.com	PROXY	fail
+t.me	PROXY	fail
+www.pinterest.com	PROXY	fail
+www.spotify.com	PROXY	fail
+www.tiktok.com	PROXY	warn	may be intentionally split
+www.linkedin.com	PROXY	warn	legacy sec07 may route DIRECT
+www.amazon.com	PROXY	warn	legacy sec07 may route DIRECT
+www.bing.com	PROXY	warn	legacy sec07 may route DIRECT
+www.yahoo.com	PROXY	warn	legacy sec07 may route DIRECT
+www.microsoft.com	PROXY	warn	policy choice
+www.cloudflare.com	PROXY	warn	policy choice
+www.notion.so	PROXY	warn	policy choice
+# --- Ads / trackers, expect REJECT ---
+metrics.mzstatic.com	REJECT	fail	Apple store telemetry
+pagead2.googlesyndication.com	REJECT	fail
+googleads.g.doubleclick.net	REJECT	fail
+ad.doubleclick.net	REJECT	fail
+www.google-analytics.com	REJECT	fail
+ssl.google-analytics.com	REJECT	fail
+adservice.google.com	REJECT	fail
+stats.g.doubleclick.net	REJECT	warn
+securepubads.g.doubleclick.net	REJECT	fail
+ads.google.com	REJECT	fail
+amazon-adsystem.com	REJECT	fail
+c.amazon-adsystem.com	REJECT	fail
+ads.twitter.com	REJECT	warn
+analytics.twitter.com	REJECT	warn
+ads.facebook.com	REJECT	warn
+an.facebook.com	REJECT	warn
+ads.yahoo.com	REJECT	fail
+ads.youtube.com	REJECT	warn
+adnxs.com	REJECT	fail
+ib.adnxs.com	REJECT	fail
+scorecardresearch.com	REJECT	warn
+sb.scorecardresearch.com	REJECT	warn
+taboola.com	REJECT	warn
+outbrain.com	REJECT	warn
+criteo.com	REJECT	warn
+static.criteo.net	REJECT	warn
+pubmatic.com	REJECT	warn
+rubiconproject.com	REJECT	warn
+ads.mopub.com	REJECT	warn
+app.adjust.com	REJECT	warn
+e.crashlytics.com	REJECT	warn
+cm.g.doubleclick.net	REJECT	fail
+union.baidu.com	REJECT	warn
+hm.baidu.com	REJECT	warn
+pos.baidu.com	REJECT	warn
+cnzz.com	REJECT	warn
+e.qq.com	REJECT	warn
+mi.gdt.qq.com	REJECT	warn
+ads.tiktok.com	REJECT	warn
