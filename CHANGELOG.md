@@ -1,5 +1,9 @@
 # Changelog
 
+## V3.2.5 preview — 2026-12-03
+- Add exact DIRECT routes for `api.jielong.com`, `resoure-cos.jielong.com`, and `jielong-file-cos.jielong.com` after observed split routing and reported image upload timeout. Client upload retest pending; causality not yet confirmed.
+- Keep all ad rules, DNS, IPv6, MITM, remote references and update URL unchanged. Three new first-match checks and 20 representative local/first-opaque-boundary regression comparisons passed; remote contents not expanded.
+
 ## V3.2.4 preview — 2026-12-03
 - Add an exact DIRECT exception for Alibaba CDN HTTPDNS (`umc.danuoyi.alicdn.com`) before advertising filters, based on repeated rejection bursts and the [Alibaba developer documentation](https://developer.alibaba.com/docs/doc.htm?articleId=108676&docType=1&treeId=780). App-managed DNS may bypass configured resolver policy; runtime and privacy impact remain pending.
 - Add seven exact Apple compatibility routes for authentication-related, store, certificate, associated-domain and update services. Preserve existing region-sensitive Apple routes and Private Relay.
