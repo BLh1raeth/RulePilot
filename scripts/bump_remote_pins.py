@@ -18,11 +18,17 @@ Does not commit, open a PR, or fill approved-changes.tsv.
 """
 from __future__ import annotations
 
-import argparse, hashlib, json, os, re, subprocess, sys, urllib.error, urllib.request
+import argparse, hashlib, json, os, re, subprocess, sys, tempfile, urllib.error, urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
+# repo root is parent of scripts/
+
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from tools.harness.engine import parse_remote  # noqa: E402
+
 PINS_PATH = ROOT / 'src' / 'remote-pins.json'
 RAW_RE = re.compile(r'https://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)/([^,\s]+)')
 SHA_RE = re.compile(r'^[0-9a-f]{40}$')
@@ -130,6 +136,22 @@ def digest(body):
     return hashlib.sha256(body).hexdigest(), len(body)
 
 
+def validate_remote_body(kind, body, max_bad_ratio=0.02):
+    """Return a reason string when the fetched list is unusable, else None."""
+    if not body or not body.strip():
+        return 'empty body'
+    try:
+        text = body.decode('utf-8')
+    except UnicodeDecodeError as e:
+        return 'not utf-8 (%s)' % e
+    ents, bad = parse_remote(text, kind)
+    if not ents:
+        return 'no usable %s entries' % kind
+    if len(bad) > max_bad_ratio * (len(ents) + len(bad)):
+        return '%d/%d unparseable lines' % (len(bad), len(ents) + len(bad))
+    return None
+
+
 def check_network(data, offline=False):
     """Return (errors, moved). moved is a list of (pin, new_sha, new_date, sha256, bytes)."""
     if offline:
@@ -141,6 +163,10 @@ def check_network(data, offline=False):
         except Exception as e:
             errs.append('%s: cannot fetch pinned URL: %s' % (p['id'], e))
             continue
+        problem = validate_remote_body(p['kind'], body)
+        if problem:
+            errs.append('%s: pinned URL is unusable: %s' % (p['id'], problem))
+            continue
         sha, n = digest(body)
         if p.get('sha256') and sha != p['sha256']:
             errs.append('%s: pinned URL sha256 %s != recorded %s' % (p['id'], sha, p['sha256']))
@@ -151,6 +177,11 @@ def check_network(data, offline=False):
             tip_body = fetch_bytes(pin_url(p, tip)) if tip != p['commit'] else body
         except Exception as e:
             errs.append('%s: cannot inspect branch tip: %s' % (p['id'], e))
+            continue
+        problem = validate_remote_body(p['kind'], tip_body)
+        if problem:
+            errs.append('%s: upstream tip %s is unusable (%s); pin not updated' % (
+                p['id'], tip[:12], problem))
             continue
         tsha, tn = digest(tip_body)
         if tip != p['commit'] or tsha != p.get('sha256'):
@@ -173,20 +204,31 @@ def maps_args():
     return r.stdout.split()
 
 
+def materialize_against(against):
+    """Return a filesystem path for the policy-diff baseline, or a (path, cleanup) pair."""
+    if not against.startswith('git:'):
+        return Path(against), None
+    spec = against[4:] or 'HEAD:preview/RulePilot.conf'
+    r = subprocess.run(['git', 'show', spec], cwd=ROOT, capture_output=True)
+    if r.returncode:
+        raise SystemExit('git show %s failed' % spec)
+    fd, name = tempfile.mkstemp(prefix='rulepilot-against-', suffix='.conf')
+    try:
+        os.write(fd, r.stdout)
+    finally:
+        os.close(fd)
+    return Path(name), (lambda: Path(name).unlink(missing_ok=True))
+
+
 def run_diff(against, output='preview/RulePilot.conf'):
-    old = ROOT / against if not against.startswith('git:') else None
-    if against.startswith('git:'):
-        spec = against[4:] or 'HEAD:preview/RulePilot.conf'
-        r = subprocess.run(['git', 'show', spec], cwd=ROOT, capture_output=True)
-        if r.returncode:
-            raise SystemExit('git show %s failed' % spec)
-        tmp = ROOT / '.git' / 'rulepilot-against.conf'
-        tmp.write_bytes(r.stdout)
-        old = tmp
-    cmd = [sys.executable, '-m', 'tools.harness', 'diff', str(old), str(ROOT / output),
-           '--approved', str(ROOT / 'baseline' / 'approved-changes.tsv'), *maps_args()]
-    proc = subprocess.run(cmd, cwd=ROOT)
-    return proc.returncode
+    old, cleanup = materialize_against(against)
+    try:
+        cmd = [sys.executable, '-m', 'tools.harness', 'diff', str(old), str(ROOT / output),
+               '--approved', str(ROOT / 'baseline' / 'approved-changes.tsv'), *maps_args()]
+        return subprocess.run(cmd, cwd=ROOT).returncode
+    finally:
+        if cleanup:
+            cleanup()
 
 
 def cmd_sync(data):

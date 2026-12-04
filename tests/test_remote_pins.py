@@ -76,3 +76,46 @@ class SyncAndCheckTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ValidateBodyTests(unittest.TestCase):
+    def test_rejects_empty_and_comments_only(self):
+        self.assertEqual(B.validate_remote_body('RULE-SET', b''), 'empty body')
+        self.assertEqual(B.validate_remote_body('RULE-SET', b'  \n# just a comment\n'),
+                         'no usable RULE-SET entries')
+
+    def test_rejects_malformed_majority(self):
+        body = b'\n'.join([b'NOT-A-RULE oops'] * 10 + [b'DOMAIN,ok.example,DIRECT'])
+        err = B.validate_remote_body('RULE-SET', body)
+        self.assertIsNotNone(err)
+        self.assertIn('unparseable', err)
+
+    def test_accepts_usable_rule_set_and_domain_set(self):
+        self.assertIsNone(B.validate_remote_body('RULE-SET', b'DOMAIN-SUFFIX,example.com,DIRECT\n'))
+        self.assertIsNone(B.validate_remote_body('DOMAIN-SET', b'example.com\n.foo.com\n'))
+
+    def test_unusable_tip_is_an_error_not_a_move(self):
+        # a bumpable pin whose pinned body is fine but whose tip is empty must not
+        # be listed in `moved` (that would let --bump rewrite the pin).
+        pin = {
+            'id': 'demo', 'kind': 'RULE-SET', 'policy': 'DIRECT',
+            'repo': 'example/rules', 'branch': 'main', 'path': 'a.list',
+            'commit': 'a' * 40, 'sha256': None, 'bump': True,
+        }
+        good = b'DOMAIN,ok.example,DIRECT\n'
+        pin_url = B.pin_url(pin)
+
+        def fake_fetch(url):
+            if url == pin_url:
+                return good
+            return b''  # tip or anything else
+
+        real_fetch, real_latest = B.fetch_bytes, B.latest_commit
+        B.fetch_bytes = fake_fetch
+        B.latest_commit = lambda p: ('b' * 40, '2026-12-04T00:00:00Z')
+        try:
+            errs, moved = B.check_network({'pins': [pin]}, offline=False)
+        finally:
+            B.fetch_bytes, B.latest_commit = real_fetch, real_latest
+        self.assertEqual(moved, [])
+        self.assertTrue(any('unusable' in e and 'empty' in e for e in errs), errs)
