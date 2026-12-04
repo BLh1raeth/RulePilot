@@ -209,29 +209,47 @@ def precedence_diff(old_rules, new_rules, approved_rules=(), max_report=50):
         return cache[dk]
 
     common_d = [(k, do[k], dn[k]) for k in do if k in dn]
-    res, total = [], 0
+    res, seen = [], 0
+
+    def pair_entry(ik, dk, old_p, new_p, what):
+        h = ('!precedence:%s,%s|%s,%s' % (ik[0], ik[1], dk[0], dk[1])).lower()
+        ap = approved(h, old_p, new_p, approved_rules)
+        return dict(host=h, old=old_p, old_rule=None, new=new_p, new_rule=what,
+                    approved=bool(ap), reason=ap['reason'] if ap else 'overlapping contexts: review')
+
+    def overlaps(ik, dk):
+        # an exact host that lacks the keyword cannot overlap it
+        return not (ik[0] == 'DOMAIN-KEYWORD' and dk[0] == 'DOMAIN' and ik[1] not in dk[1])
+
+    # every affected (IP/GEOIP/keyword rule, domain rule) pair is judged and approved on its own
     for ik, ipo in io.items():
-        if ik not in inn:
+        if ik in inn:
+            ipn = inn[ik]
+            for dk, po, pn in common_d:
+                if dk[2] == ik[2] or not overlaps(ik, dk):
+                    continue
+                if (po < ipo) != (pn < ipn) and deciding(dk):
+                    before_old = po < ipo
+                    old_p, new_p = (dk[2], ik[2]) if before_old else (ik[2], dk[2])
+                    res.append(pair_entry(ik, dk, old_p, new_p, 'rule order flipped vs this IP/GEOIP/keyword rule'))
+        else:
+            # removed rule: every shared domain rule listed after it was shadowed by it
+            for dk, po, pn in common_d:
+                if dk[2] != ik[2] and overlaps(ik, dk) and po > ipo and deciding(dk):
+                    res.append(pair_entry(ik, dk, ik[2], dk[2], 'IP/GEOIP/keyword rule removed above this domain rule'))
+    for ik, ipn in inn.items():
+        if ik in io:
             continue
-        ipn = inn[ik]
-        n = 0
+        # added rule: every shared domain rule listed after it is now shadowed by it
         for dk, po, pn in common_d:
-            if dk[2] == ik[2]:
-                continue
-            if ik[0] == 'DOMAIN-KEYWORD' and dk[0] == 'DOMAIN' and ik[1] not in dk[1]:
-                continue  # an exact host that lacks the keyword cannot overlap it
-            if (po < ipo) != (pn < ipn) and deciding(dk):
-                n += 1
-                if n == 1:
-                    first = dk
-        if n:
-            total += 1
-            if len(res) < max_report:
-                h = ('!precedence:%s,%s|%s,%s' % (ik[0], ik[1], first[0], first[1])).lower()
-                before_old = do[first] < ipo
-                old_p, new_p = (first[2], ik[2]) if before_old else (ik[2], first[2])
-                ap = approved(h, old_p, new_p, approved_rules)
-                res.append(dict(host=h, old=old_p, old_rule=None, new=new_p,
-                                new_rule='%d domain rules flipped order vs this IP/GEOIP rule' % n,
-                                approved=bool(ap), reason=ap['reason'] if ap else 'overlapping contexts: review'))
-    return res
+            if dk[2] != ik[2] and overlaps(ik, dk) and pn > ipn and deciding(dk):
+                res.append(pair_entry(ik, dk, dk[2], ik[2], 'IP/GEOIP/keyword rule added above this domain rule'))
+    # keep the report bounded without hiding anything unapproved
+    unapproved = [r for r in res if not r['approved']]
+    ok = [r for r in res if r['approved']][:max_report]
+    if len(unapproved) > 200:
+        extra = len(unapproved) - 200
+        unapproved = unapproved[:200] + [dict(host='!precedence:truncated', old='-', old_rule=None, new='-',
+                                              new_rule='%d more unapproved precedence pairs not listed' % extra,
+                                              approved=False, reason='too many to list: review')]
+    return unapproved + ok
