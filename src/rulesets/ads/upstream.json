@@ -1,0 +1,19 @@
+{
+  "name": "ads",
+  "output": "rulesets/ads.list",
+  "policy": "REJECT",
+  "upstream": {
+    "repo": "Johnshall/Shadowrocket-ADBlock-Rules-Forever",
+    "authors": "Moshel and Johnshall",
+    "branch": "release",
+    "path": "sr_cnip_ad.conf",
+    "blob": "b794570d3cebcbd2a1edf605c637065c0d729f92",
+    "build_time": "UTC 2026-11-29 23:02:39",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "license_evidence": "upstream LICENSE file: 'This work is licensed under the Creative Commons Attribution-ShareAlike 4.0 International License.' (checked 2026-12-04)",
+    "pin_note": "The upstream release branch is a single commit that is force-pushed on every daily build, so upstream commits are not durable. The pin is the git blob SHA of sr_cnip_ad.conf (content-addressed; verified with git hash-object). The durable copy is this repository's reviewed rulesets/ads.list."
+  },
+  "extract": "DOMAIN-SUFFIX rules whose policy is Reject (case-insensitive); trailing comments stripped; value lowercased; first occurrence kept",
+  "delta": "src/rulesets/ads/delta.tsv"
+}

@@ -244,3 +244,36 @@ class OrderTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build.check_order(t, [['09', '11', 'steam']])
         self.assertEqual(build.module_ids('gen:exceptions:01+01a'), ['01', '01a'])
+
+
+class AdsRulesetTests(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import update_ads_ruleset as U
+        self.U = U
+
+    def test_extract_and_delta(self):
+        up = self.U.extract('# c\nDOMAIN-SUFFIX,A.example,Reject # x\nDOMAIN-SUFFIX,b.example,Proxy\n'
+                            'DOMAIN-SUFFIX,c.example,REJECT\nDOMAIN-SUFFIX,a.example,Reject\n', 'REJECT')
+        self.assertEqual(up, ['DOMAIN-SUFFIX,a.example', 'DOMAIN-SUFFIX,c.example'])
+        delta = [dict(op='remove', rule='DOMAIN-SUFFIX,c.example', after='', reason='r', ref='x', comment='', line=2),
+                 dict(op='add', rule='DOMAIN,z.example', after='DOMAIN-SUFFIX,a.example', reason='r', ref='x',
+                      comment='why', line=3)]
+        out, st = self.U.apply_delta(up, delta)
+        self.assertEqual(out, ['DOMAIN-SUFFIX,a.example', '# why', 'DOMAIN,z.example'])
+        self.assertEqual(st, dict(upstream=2, removed=1, added=1, entries=2))
+
+    def test_stale_delta_rejected(self):
+        with self.assertRaises(SystemExit):
+            self.U.apply_delta(['DOMAIN-SUFFIX,a.example'], [dict(op='remove', rule='DOMAIN-SUFFIX,gone.example',
+                               after='', reason='r', ref='x', comment='', line=2)])
+
+    def test_blob_sha(self):
+        self.assertEqual(self.U.blob_sha(b''), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391')
+
+    def test_committed_ruleset_header_and_attribution(self):
+        txt = (ROOT / 'rulesets' / 'ads.list').read_text()
+        self.assertIn('CC BY-SA 4.0', txt.split('\n', 5)[3])
+        self.assertIn('Johnshall', txt)
+        n = sum(1 for l in txt.splitlines() if l and not l.startswith('#'))
+        self.assertIn('# Entries: %d' % n, txt)

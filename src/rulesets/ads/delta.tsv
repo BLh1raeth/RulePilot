@@ -1,0 +1,69 @@
+op	rule	after	reason	ref	comment
+remove	DOMAIN-SUFFIX,sdk.api.gamex.mobile.youku.com		redundant: covered by DOMAIN-SUFFIX,gamex.mobile.youku.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,urchin.lstat.youku.com		redundant: covered by DOMAIN-SUFFIX,lstat.youku.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,m.game.weibo.cn		redundant: covered by DOMAIN-SUFFIX,game.weibo.cn in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,trc.taboola.com		redundant: covered by DOMAIN-SUFFIX,taboola.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,aax-eu-dub.amazon.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,ad.360yield-basic.com		redundant: covered by DOMAIN-SUFFIX,360yield-basic.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,adimages.go.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,ads-img.mozilla.org		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,ads.bing.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,ads.linkedin.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,ads.mozilla.org		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,ads.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,adsatt.espn.go.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,adserver.bing.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,advertising.amazon.de		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,amazon-adsystem.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2 d1beff7	
+remove	DOMAIN-SUFFIX,analytics.pointdrive.linkedin.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,analytics.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,awstrack.me		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2 d1beff7	
+remove	DOMAIN-SUFFIX,bat.bing.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,beap.gemini.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,bidder.criteo.com		redundant: covered by DOMAIN-SUFFIX,criteo.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,bn.bfast.com		redundant: covered by DOMAIN-SUFFIX,bfast.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,c2shb.pubgw.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,cdn.segment.com		redundant: covered by DOMAIN-SUFFIX,segment.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,clickserve.cc-dt.com		redundant: covered by DOMAIN-SUFFIX,cc-dt.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,fl.corniercuffed.qpon		redundant: covered by DOMAIN-SUFFIX,corniercuffed.qpon in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,fls.doubleclick.net		redundant: covered by DOMAIN-SUFFIX,doubleclick.net in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,gvt2.com		review decision: no broad gvt2.com suffix (keep exact beacons hosts only)	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,incoming.telemetry.mozilla.org		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,js.users.51.la		redundant: covered by DOMAIN-SUFFIX,51.la in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,macro.adnami.io		redundant: covered by DOMAIN-SUFFIX,adnami.io in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,mads-fe.amazon.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,marketingsolutions.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,metrics.mzstatic.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,n.gemini.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,offer.sponsorpay.com		redundant: covered by DOMAIN-SUFFIX,sponsorpay.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,pagead.l.google.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2 d1beff7	
+remove	DOMAIN-SUFFIX,paid.outbrain.com		redundant: covered by DOMAIN-SUFFIX,outbrain.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,partnerad.l.google.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2 d1beff7	
+remove	DOMAIN-SUFFIX,partnerads.ysm.yahoo.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,pips.taboola.com		redundant: covered by DOMAIN-SUFFIX,taboola.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,record.betzillopartners.com		redundant: covered by DOMAIN-SUFFIX,betzillopartners.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,retailmedia-static.criteo.com		redundant: covered by DOMAIN-SUFFIX,criteo.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,rubylife.go2cloud.org		redundant: covered by DOMAIN-SUFFIX,go2cloud.org in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,s.click.aliexpress.com		redundant: covered by DOMAIN-SUFFIX,click.aliexpress.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,s.dsabva.com		redundant: covered by DOMAIN-SUFFIX,dsabva.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,s.dsnucs.com		redundant: covered by DOMAIN-SUFFIX,dsnucs.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,sanalytics.disneyplus.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,sdk.51.la		redundant: covered by DOMAIN-SUFFIX,51.la in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,securemetrics.apple.com.cn		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,static-cn.plista.com		redundant: covered by DOMAIN-SUFFIX,plista.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,static.ads-twitter.com		redundant: covered by DOMAIN-SUFFIX,ads-twitter.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,static.fmpub.net		redundant: covered by DOMAIN-SUFFIX,fmpub.net in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,supply.colossusssp.com		redundant: covered by DOMAIN-SUFFIX,colossusssp.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,sync.gsyndication.com		redundant: covered by DOMAIN-SUFFIX,gsyndication.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,t.appsflyer.com		redundant: covered by DOMAIN-SUFFIX,appsflyer.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,t.dtscdn.com		redundant: covered by DOMAIN-SUFFIX,dtscdn.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,t.insigit.com		redundant: covered by DOMAIN-SUFFIX,insigit.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,track.adform.net		redundant: covered by DOMAIN-SUFFIX,adform.net in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,track.flexlinks.com		redundant: covered by DOMAIN-SUFFIX,flexlinks.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,track.mediav.com		redundant: covered by DOMAIN-SUFFIX,mediav.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,video-ads.a2z.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,web.adblade.com		redundant: covered by DOMAIN-SUFFIX,adblade.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+remove	DOMAIN-SUFFIX,www-google-analytics.l.google.com		moved ahead of all ad/proxy modules: same rule lives in src/exceptions.tsv module 01	V3.2 d1beff7	
+remove	DOMAIN-SUFFIX,xapi.juicyads.com		redundant: covered by DOMAIN-SUFFIX,juicyads.com in this set	V3.2.8-exp 621e5e3; docs/audit/v3.2.8.md	
+add	DOMAIN,beacons2.gvt2.com	DOMAIN-SUFFIX,beacons.gvt2.com	review decision V3.2.9: exact REJECT for Google gvt2 beacons	V3.2.9 7a47ff5; CHANGELOG.md	V3.2.9: exact REJECT for remaining Google gvt2 beacons; do not restore a broad gvt2.com suffix.
+add	DOMAIN,beacons3.gvt2.com	DOMAIN-SUFFIX,beacons.gvt2.com	review decision V3.2.9: exact REJECT for Google gvt2 beacons	V3.2.9 7a47ff5; CHANGELOG.md	
