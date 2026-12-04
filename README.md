@@ -11,6 +11,8 @@ Intelligent Shadowrocket Rule Management
 - 默认不启用 HTTPS 解密，不收集访问日志或节点凭据。
 
 ## 当前状态
+实验分支 `exp/v3.2.8-audit`（V3.2.8-exp）待审核，审计报告见 `docs/audit/v3.2.8.md`；手机订阅的 main 仍为 V3.2.7。
+
 已发布 V3.2.7 公开测试版（尚非稳定版）。修复 24 条被宽后缀提前命中而失效的广告/遥测 REJECT 规则，并删除 3 条 host bits 非法且与上一行重复的 IP-CIDR；保留 V3.2.6 国内资源直连候选及现有广告拦截。实际业务效果待真机复测。
 
 ```
