@@ -13,7 +13,7 @@ Status per host: match / mismatch (conclusive), indeterminate (an IP-CIDR or GEO
 precedes the simulated decision and the log has no IP/country, e.g. GEOIP,CN before
 FINAL), no-observation, excluded-global (ROUTING global mode).
 """
-import csv, sqlite3
+import csv, datetime, sqlite3
 from pathlib import Path
 from collections import Counter
 from urllib.parse import urlsplit
@@ -33,11 +33,29 @@ def host_of(s):
 def read_sqlite(path):
     con = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)
     try:
-        for url, result, typ in con.execute('SELECT url, result, type FROM logging'):
-            mode = 'global' if str(result or '').upper().startswith('ROUTING') else 'rule'
-            yield dict(host=host_of(url), ip=None, observed=str(typ or '').upper() or None, count=1, mode=mode)
+        for url, result, typ, created in con.execute('SELECT url, result, type, created FROM logging'):
+            res = str(result or '')
+            mode = 'global' if res.upper().startswith('ROUTING') else 'rule'
+            node = res.partition(' # ')[2].strip() or None  # raw label; aliased in replay()
+            yield dict(host=host_of(url), ip=None, observed=str(typ or '').upper() or None, count=1,
+                       mode=mode, node=node, time=created)
     finally:
         con.close()
+
+
+def time_bucket(v, granularity):
+    """Bucket a `created` value (epoch s/ms or ISO-like text) to UTC day/hour; None if unknown."""
+    if granularity == 'none' or v in (None, ''):
+        return None
+    try:
+        x = float(v)
+        if x > 1e11:  # milliseconds
+            x /= 1000.0
+        d = datetime.datetime.fromtimestamp(x, datetime.timezone.utc)
+        return d.strftime('%Y-%m-%d' if granularity == 'day' else '%Y-%m-%dT%HZ')
+    except (TypeError, ValueError, OverflowError, OSError):
+        s = str(v).strip().replace(' ', 'T')
+        return s[:10] if granularity == 'day' else (s[:13] or None)
 
 
 def read_table(path):
@@ -49,7 +67,8 @@ def read_table(path):
             row = {k.strip().lower(): (v or '').strip() for k, v in row.items() if k}
             yield dict(host=host_of(row.get('host') or row.get('url')), ip=row.get('ip') or None,
                        observed=(row.get('observed') or row.get('policy') or '').upper() or None,
-                       count=int(row.get('count') or 1), mode=row.get('mode') or 'rule')
+                       count=int(row.get('count') or 1), mode=row.get('mode') or 'rule',
+                       node=row.get('node') or None, time=row.get('time') or row.get('created') or None)
 
 
 def read_log(path):
@@ -59,15 +78,23 @@ def read_log(path):
     return read_table(path)
 
 
-def replay(engine, rows):
-    agg = {}
+def replay(engine, rows, time_granularity='day'):
+    """Aggregate by host, ip, observed policy, mode and segment (node alias, time bucket).
+    Node labels are replaced by aliases node-1, node-2, ... in order of first appearance,
+    so outputs never contain node names. Returns (rows, stats) where stats also has
+    a 'segments' breakdown when more than one segment exists."""
+    agg, alias = {}, {}
     for r in rows:
         if not r['host']:
             continue
-        k = (r['host'], r['ip'], r['observed'], r['mode'])
+        node = r.get('node')
+        if node is not None and node not in alias:
+            alias[node] = 'node-%d' % (len(alias) + 1)
+        seg = (alias.get(node), time_bucket(r.get('time'), time_granularity))
+        k = (r['host'], r['ip'], r['observed'], r['mode'], seg)
         agg[k] = agg.get(k, 0) + r['count']
-    out, stats = [], Counter()
-    for (h, ip, obs, mode), n in sorted(agg.items(), key=lambda x: (-x[1], x[0][0])):
+    out, stats, segs = [], Counter(), {}
+    for (h, ip, obs, mode, seg), n in sorted(agg.items(), key=lambda x: (-x[1], x[0][0], str(x[0][4]))):
         m = engine.match(h, ip=ip)
         pred = m['policy']
         if mode == 'global':
@@ -83,6 +110,12 @@ def replay(engine, rows):
         else:
             status = 'mismatch'
         stats[status] += n
+        sk = '%s|%s' % (seg[0] or '-', seg[1] or '-')
+        segs.setdefault(sk, Counter())[status] += n
         out.append(dict(host=h, ip=ip, observed=obs, predicted=pred, count=n, mode=mode, status=status,
+                        node=seg[0], period=seg[1],
                         rule=m['rule'].src if m['rule'] else None, pending_geoip=m['pending']))
-    return out, dict(stats)
+    st = dict(stats)
+    if len(segs) > 1:
+        st['segments'] = {k: dict(v) for k, v in sorted(segs.items())}
+    return out, st

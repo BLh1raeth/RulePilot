@@ -118,14 +118,15 @@ class ReplayTests(unittest.TestCase):
             con.executemany('INSERT INTO logging VALUES(?,?,?,?,?)', [
                 ('https://www.example.cn/a?token=x', 'ua', 'DOMAIN-SUFFIX,example.cn,DIRECT', 'DIRECT', '1'),
                 ('www.example.cn:443', 'ua', 'DOMAIN-SUFFIX,example.cn,DIRECT', 'DIRECT', '2'),
-                ('ads.example.com:443', 'ua', 'ROUTING,PROXY # node', 'PROXY', '3'),
+                ('ads.example.com:443', 'ua', 'ROUTING,PROXY # secret-label', 'PROXY', '3'),
             ])
             con.commit()
             con.close()
             out, stats = RP.replay(self.eng(), RP.read_log(p))
-        self.assertEqual(stats, {'match': 2, 'excluded-global': 1})
+        self.assertEqual(stats['match'], 2)
+        self.assertEqual(stats['excluded-global'], 1)
         self.assertNotIn('token', json.dumps(out))
-        self.assertNotIn('node', json.dumps(out))
+        self.assertNotIn('secret-label', json.dumps([out, stats]))
 
 
 if __name__ == '__main__':
@@ -189,6 +190,38 @@ class ReviewFixTests(unittest.TestCase):
         self.assertIn('unparseable', FB.validate_remote(200, [1], ['x', 'y']))
         self.assertEqual(FB.validate_remote(404, [1], []), 'HTTP 404')
         self.assertIsNone(FB.validate_remote(200, [1] * 100, []))
+
+
+class ReviewFixTests2(unittest.TestCase):
+    """Second Codex round on PR #1."""
+
+    def test_replay_keeps_node_and_time_segments(self):
+        eng = Engine(rules_of_text('[Rule]\nDOMAIN-SUFFIX,example.com,PROXY\nFINAL,DIRECT\n'))
+        rows = [dict(host='a.example.com', ip=None, observed='PROXY', count=1, mode='rule',
+                     node='HK private label', time='1764806400'),       # 2025-12-04 UTC
+                dict(host='a.example.com', ip=None, observed='DIRECT', count=1, mode='rule',
+                     node='JP private label', time='1764892800000'),   # ms, next day
+                dict(host='a.example.com', ip=None, observed='PROXY', count=2, mode='rule',
+                     node='HK private label', time='2025-12-04 10:00:00')]
+        out, st = RP.replay(eng, rows)
+        self.assertEqual(st['segments'], {'node-1|2025-12-04': {'match': 3},
+                                          'node-2|2025-12-05': {'mismatch': 1}})
+        self.assertNotIn('private label', json.dumps([out, st]))
+        _, st2 = RP.replay(eng, rows, 'none')
+        self.assertEqual(st2['segments'], {'node-1|-': {'match': 3}, 'node-2|-': {'mismatch': 1}})
+
+    def test_diff_memo_keys_local_sets_by_resolved_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            for side, pol_host in (('old', 'a.example'), ('new', 'b.example')):
+                (Path(d) / side).mkdir()
+                (Path(d) / side / 'rules.list').write_text('DOMAIN-SUFFIX,%s\n' % pol_host)
+                (Path(d) / side / 'c.conf').write_text('[Rule]\nRULE-SET,rules.list,DIRECT\nFINAL,PROXY\n')
+            f = io.StringIO()
+            with redirect_stdout(f):
+                rc = cli.main(['diff', str(Path(d) / 'old' / 'c.conf'), str(Path(d) / 'new' / 'c.conf'),
+                               '--expect', '/nonexistent', '--cache', d])
+        self.assertEqual(rc, 1)
+        self.assertIn('changes: 4', f.getvalue())
 
 
 def rules_of_text(text):

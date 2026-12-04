@@ -40,6 +40,9 @@ def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=Non
         if k in ('RULE-SET', 'DOMAIN-SET'):
             url = it['value']
             src = map_url(url, url_map)
+            local = R._local_path(src, conf_dir)
+            if local is not None:  # key local files by resolved path, not the relative text
+                src = os.path.abspath(local)
             if memo is not None and src in memo:
                 res = memo[src]
             else:
@@ -161,6 +164,8 @@ def main(argv=None):
     rp.add_argument('log', help='.db/.sqlite (table logging) or TSV/CSV with host[,ip][,observed][,count]')
     rp.add_argument('--json', metavar='FILE')
     rp.add_argument('--top', type=int, default=30)
+    rp.add_argument('--segment-time', choices=('day', 'hour', 'none'), default='day',
+                    help='time bucket (UTC) for per-segment statistics')
     for p in (c, q, d, rp):
         if p in (d, rp):
             p.add_argument('--cache', default=DEFAULT_CACHE)
@@ -263,17 +268,19 @@ def cmd_diff(a, url_map):
 
 def cmd_replay(a, url_map):
     rules, _ = _load(a.conf, a, url_map)
-    out, stats = RP.replay(Engine(rules), RP.read_log(a.log))
+    out, stats = RP.replay(Engine(rules), RP.read_log(a.log), a.segment_time)
     rep = dict(conf=a.conf, stats=stats, rows=out)
     if a.json:
         with (sys.stdout if a.json == '-' else open(a.json, 'w', encoding='utf-8')) as fh:
             fh.write(json.dumps(rep, indent=1, ensure_ascii=False) + '\n')
     if a.json != '-':
-        print('replay %s: %s' % (a.conf, ', '.join('%s=%d' % kv for kv in sorted(stats.items()))))
+        print('replay %s: %s' % (a.conf, ', '.join('%s=%d' % kv for kv in sorted(stats.items()) if kv[0] != 'segments')))
+        for seg, c in stats.get('segments', {}).items():
+            print('  segment %-28s %s' % (seg, ', '.join('%s=%d' % kv for kv in sorted(c.items()))))
         mm = [r for r in out if r['status'] == 'mismatch']
         for r in mm[:a.top]:
-            print('  %-40s observed %-6s predicted %-6s x%d via %s' % (
-                r['host'], r['observed'], r['predicted'], r['count'], r['rule']))
+            print('  %-40s observed %-6s predicted %-6s x%d via %s [%s|%s]' % (
+                r['host'], r['observed'], r['predicted'], r['count'], r['rule'], r['node'] or '-', r['period'] or '-'))
     return 0
 
 

@@ -11,8 +11,11 @@ def host(value):
         return ''
 
 def audit(path, show_hosts=False):
-    with sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True) as db:
+    db=sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True)
+    try:
         raw=db.execute('SELECT url,ua,result,type,created FROM logging').fetchall()
+    finally:
+        db.close()
     rows=set(raw); modes=collections.Counter(); policies=collections.Counter(); final=collections.Counter(); nodes=set()
     for url,ua,result,policy,created in rows:
         rule,_,node=str(result or '').partition(' # ')
