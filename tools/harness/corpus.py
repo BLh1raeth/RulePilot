@@ -178,33 +178,48 @@ def precedence_diff(old_rules, new_rules, approved_rules=(), max_report=50):
     see. Any rule pair present in both configs whose relative order flipped is reported as
     host '!precedence:<ip rule>|<domain rule>' (policies: ip-first -> domain-first)."""
     def index(rules):
+        # dom: rules that decide a host by name (exact, suffix, keyword);
+        # ipc: rules that can also capture that host in a combined context (IP, GEOIP, keyword)
         dom, ipc = {}, {}
         for r in rules:
             k = (r.kind, r.value.lower().strip('.'), r.policy)
-            if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
+            if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'):
                 dom.setdefault(k, r.order)
-            elif r.kind in ('IP-CIDR', 'IP-CIDR6', 'GEOIP'):
+            if r.kind in ('IP-CIDR', 'IP-CIDR6', 'GEOIP', 'DOMAIN-KEYWORD'):
                 ipc.setdefault(k, r.order)
-            if r.kind == 'DOMAIN-KEYWORD':
-                ipc.setdefault(k, r.order)  # keywords overlap suffix/exact regions beyond the probes
         return dom, ipc
     do, io = index(old_rules)
     dn, inn = index(new_rules)
     eo, en = Engine(old_rules), Engine(new_rules)
+    exact = {r.value.lower().strip('.') for rules in (old_rules, new_rules) for r in rules if r.kind == 'DOMAIN'}
     cache = {}
 
+    def representatives(dk):
+        if dk[0] == 'DOMAIN-KEYWORD':
+            return ['x' + dk[1] + 'x.example']
+        if dk[0] == 'DOMAIN':
+            return [dk[1]]
+        # suffix: the apex and an unmasked subdomain, since an exact rule may mask only the apex
+        n, lab = 0, 'rp-probe'
+        while lab + '.' + dk[1] in exact:
+            n += 1
+            lab = 'rp-probe-%d' % n
+        return [dk[1], lab + '.' + dk[1]]
+
     def deciding(dk):
-        """True when the rule decides its own host in both configs (otherwise an earlier
-        rule already masks it and the plain single-kind probes show any real change)."""
+        """True when the rule decides some representative host of its region in both
+        configs (otherwise an earlier rule masks it everywhere and the plain single-kind
+        probes show any real change)."""
         if dk not in cache:
-            if dk[0] == 'DOMAIN-KEYWORD':
-                host = 'x' + dk[1] + 'x.example'
-            else:
-                host = dk[1]
-            ok = True
-            for e in (eo, en):
-                r = e.match(host)['rule']
-                ok = ok and r is not None and (r.kind, r.value.lower().strip('.'), r.policy) == dk
+            ok = False
+            for host in representatives(dk):
+                both = True
+                for e in (eo, en):
+                    r = e.match(host)['rule']
+                    both = both and r is not None and (r.kind, r.value.lower().strip('.'), r.policy) == dk
+                if both:
+                    ok = True
+                    break
             cache[dk] = ok
         return cache[dk]
 
@@ -218,6 +233,8 @@ def precedence_diff(old_rules, new_rules, approved_rules=(), max_report=50):
                     approved=bool(ap), reason=ap['reason'] if ap else 'overlapping contexts: review')
 
     def overlaps(ik, dk):
+        if ik[0] == 'DOMAIN-KEYWORD' and dk[0] == 'DOMAIN-KEYWORD':
+            return False  # keyword/keyword order is covered by the shared-region corpus probes
         # an exact host that lacks the keyword cannot overlap it
         return not (ik[0] == 'DOMAIN-KEYWORD' and dk[0] == 'DOMAIN' and ik[1] not in dk[1])
 
