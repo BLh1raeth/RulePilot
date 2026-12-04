@@ -39,7 +39,7 @@ www.cctv.com	DIRECT	fail
 www.xinhuanet.com	DIRECT	fail
 www.ele.me	DIRECT	fail
 store.steampowered.com.8686c.com	DIRECT	warn	steam CN mirror; low confidence
-mzstatic.com	DIRECT	warn	Apple store images are intentionally DIRECT in sec 03? verify
+mzstatic.com	DIRECT	fail	Apple store images are intentionally DIRECT in sec 03? verify
 a1.mzstatic.com	DIRECT	warn	Apple CN CDN; depends on design
 # --- Overseas, expect PROXY ---
 www.google.com	PROXY	fail

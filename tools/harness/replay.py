@@ -75,7 +75,13 @@ def time_bucket(v, granularity):
         return d.strftime('%Y-%m-%d' if granularity == 'day' else '%Y-%m-%dT%HZ')
     except (TypeError, ValueError, OverflowError, OSError):
         s = str(v).strip().replace(' ', 'T')
-        return s[:10] if granularity == 'day' else (s[:13] or None)
+        try:
+            d = datetime.datetime.fromisoformat(s)
+        except ValueError:
+            return s[:10] if granularity == 'day' else (s[:13] or None)
+        # timezone-aware values are converted to UTC; naive values are taken as UTC
+        d = d.astimezone(datetime.timezone.utc) if d.tzinfo else d.replace(tzinfo=datetime.timezone.utc)
+        return d.strftime('%Y-%m-%d' if granularity == 'day' else '%Y-%m-%dT%HZ')
 
 
 def read_table(path):

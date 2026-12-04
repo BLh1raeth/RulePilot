@@ -472,3 +472,45 @@ class ReviewFixTests5(unittest.TestCase):
                              '[Rule]\nGEOIP,CN,PROXY\nIP-CIDR,192.0.2.0/24,DIRECT,no-resolve\nFINAL,REJECT\n')
         self.assertEqual(rc, 1)
         self.assertIn('@192.0.2.0#geo:CN', [c['host'] for c in rep['details']])
+
+
+class ReviewFixTests6(unittest.TestCase):
+    """Sixth Codex round on PR #1."""
+    _diff = ReviewFixTests5._diff
+
+    def test_domain_ip_precedence_flip_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN,service.example,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,REJECT\n',
+                             '[Rule]\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nDOMAIN,service.example,DIRECT\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(c['host'].startswith('!precedence:') for c in rep['details']))
+        rc, _ = self._diff('[Rule]\nDOMAIN,service.example,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,REJECT\n',
+                           '[Rule]\nDOMAIN,other.example,PROXY\nDOMAIN,service.example,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,REJECT\n'
+                           .replace('DOMAIN,other.example,PROXY\n', ''))
+        self.assertEqual(rc, 0)
+
+    def test_suffix_probe_avoids_exact_masking(self):
+        old = rules_of_text('[Rule]\nDOMAIN,service.example,DIRECT\nDOMAIN,rp-probe.service.example,DIRECT\n'
+                            'DOMAIN-SUFFIX,service.example,DIRECT\nFINAL,PROXY\n')
+        new = rules_of_text('[Rule]\nDOMAIN,service.example,DIRECT\nDOMAIN,rp-probe.service.example,DIRECT\nFINAL,PROXY\n')
+        ch = K.policy_diff(old, new, K.corpus_from([old, new]))
+        self.assertTrue(any(c['host'].endswith('.service.example') and c['old'] == 'DIRECT' and c['new'] == 'PROXY' for c in ch))
+
+    def test_unsupported_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nUSER-AGENT,Synthetic*,DIRECT\nUSER-AGENT,*,REJECT\nFINAL,PROXY\n',
+                             '[Rule]\nUSER-AGENT,*,REJECT\nUSER-AGENT,Synthetic*,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
+        self.assertEqual(rep['details'][0]['host'], '!unsupported:order')
+
+    def test_iso_timestamps_normalized_to_utc(self):
+        a = RP.time_bucket('2025-12-04T23:30:00-02:00', 'hour')
+        b = RP.time_bucket('2025-12-05T01:30:00Z', 'hour')
+        self.assertEqual(a, b)
+        self.assertEqual(RP.time_bucket('2025-12-04T23:30:00-02:00', 'day'), '2025-12-05')
+        self.assertEqual(RP.time_bucket('2025-12-04 10:00:00', 'day'), '2025-12-04')
+
+
+class ExpectationSeverityTests(unittest.TestCase):
+    def test_stricter_level_wins_in_generated_expectations(self):
+        exp = (ROOT / 'tools' / 'harness' / 'expectations.tsv').read_text()
+        row = [l for l in exp.splitlines() if l.startswith('mzstatic.com\t')][0].split('\t')
+        self.assertEqual(row[2], 'fail')
