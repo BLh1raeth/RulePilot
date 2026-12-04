@@ -96,8 +96,6 @@ amazon-adsystem.com	REJECT	fail
 c.amazon-adsystem.com	REJECT	fail
 ads.twitter.com	REJECT	warn
 analytics.twitter.com	REJECT	warn
-ads.facebook.com	REJECT	warn
-an.facebook.com	REJECT	warn
 ads.yahoo.com	REJECT	fail
 ads.youtube.com	REJECT	warn
 adnxs.com	REJECT	fail
@@ -121,3 +119,16 @@ cnzz.com	REJECT	warn
 e.qq.com	REJECT	warn
 mi.gdt.qq.com	REJECT	warn
 ads.tiktok.com	REJECT	warn
+# --- V3.2.8-exp regressions ---
+an.facebook.com	REJECT	fail	Meta Audience Network
+ads.facebook.com	PROXY	warn	redirects to facebook.com/business; not pure ad serving
+ads3-normal.zijieapi.com	REJECT	fail	v2fly fqnovel @ads
+ads3-normal-hl.zijieapi.com	REJECT	fail	v2fly fqnovel @ads
+ads5-normal.zijieapi.com	REJECT	fail	v2fly fqnovel @ads
+ads5-normal-hl.zijieapi.com	REJECT	fail	v2fly fqnovel @ads
+api5-normal.zijieapi.com	DIRECT	warn	non-ad zijieapi host must stay DIRECT (no suffix block)
+redirector.gvt2.com	PROXY	fail	broad gvt2.com REJECT removed
+beacons.gvt2.com	REJECT	fail	kept telemetry block
+beacons.gcp.gvt2.com	REJECT	fail	kept telemetry block
+www.lufax.com	DIRECT	warn	PROPOSAL pending review
+github-avatars.oss-cn-hongkong.aliyuncs.com	DIRECT	warn	legacy bucket, NoSuchBucket; no PROXY override
