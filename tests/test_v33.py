@@ -277,3 +277,45 @@ class OrderTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             build.check_order(t, [['09', '11', 'steam']])
         self.assertEqual(build.module_ids('gen:exceptions:01+01a'), ['01', '01a'])
+
+
+class ReviewFixTests3(unittest.TestCase):
+    """Third Codex round on PR #1."""
+
+    def _db(self, d, rows):
+        p = Path(d) / 'synthetic.db'
+        con = sqlite3.connect(p)
+        con.execute('CREATE TABLE logging(url,ua,result,type,created)')
+        con.executemany('INSERT INTO logging VALUES(?,?,?,?,?)', rows)
+        con.commit()
+        con.close()
+        return p
+
+    def test_sqlite_exact_duplicates_counted_once(self):
+        row = ('www.example.cn:443', 'ua', 'DOMAIN-SUFFIX,example.cn,DIRECT', 'DIRECT', '1')
+        with tempfile.TemporaryDirectory() as d:
+            p = self._db(d, [row, row, row[:4] + ('2',)])
+            info = {}
+            _, st = RP.replay(Engine(rules_of(FIX / 'diff-old.conf')), RP.read_log(p, info), 'none')
+        self.assertEqual(info, dict(raw_rows=3, unique_rows=2, duplicate_rows=1))
+        self.assertEqual(st['match'], 2)
+
+    def test_ip_literal_destinations_use_ip_rules(self):
+        eng = Engine(rules_of_text('[Rule]\nIP-CIDR,192.0.2.0/24,DIRECT,no-resolve\nFINAL,PROXY\n'))
+        with tempfile.TemporaryDirectory() as d:
+            p = self._db(d, [('192.0.2.1:443', 'ua', 'IP-CIDR,192.0.2.0/24,DIRECT', 'DIRECT', '1'),
+                             ('[2001:db8::1]:443', 'ua', 'FINAL,PROXY', 'PROXY', '1')])
+            out, st = RP.replay(eng, RP.read_log(p), 'none')
+        by = {r['host']: r for r in out}
+        self.assertEqual(by['192.0.2.1']['status'], 'match')
+        self.assertEqual(by['2001:db8::1']['ip'], '2001:db8::1')
+        self.assertEqual(st, {'match': 2})
+
+    def test_diff_refuses_malformed_remote(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'rules.list').write_text('DOMAIN-SUFFIX,a.example\n<html>\n<body>\n')
+            c = Path(d) / 'c.conf'
+            c.write_text('[Rule]\nRULE-SET,rules.list,DIRECT\nFINAL,PROXY\n')
+            f = io.StringIO()
+            with redirect_stdout(f), self.assertRaises(SystemExit):
+                cli.main(['diff', str(c), str(c), '--expect', '/nonexistent', '--cache', d])
