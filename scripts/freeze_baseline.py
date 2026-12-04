@@ -82,16 +82,24 @@ def main(argv=None):
         if it['kind'] not in ('RULE-SET', 'DOMAIN-SET'):
             continue
         url = it['value']
+        # resolve the upstream revision first, then bind the fetched bytes to it
+        upstream = upstream_commit(url)
         st, etag, lm, raw = fetch(url)
         ents, bad = parse_remote(raw.decode('utf-8', 'replace'), it['kind'])
         problem = validate_remote(st, ents, bad)
         if problem:
             raise SystemExit('refusing to freeze: %s -> %s' % (url, problem))
+        if upstream and upstream.get('pinned_raw_url'):
+            pst, _, _, praw = fetch(upstream['pinned_raw_url'])
+            if pst != 200 or praw != raw:
+                raise SystemExit('refusing to freeze: %s changed while freezing (pinned %s does not match '
+                                 'the fetched bytes); retry' % (url, upstream['commit'][:10]))
+            upstream['pinned_content_verified'] = True
         remotes.append(dict(line=it['line'], type=it['kind'], policy=it['policy'], url=url,
                             options=list(it['opts']), http_status=st, etag=etag, last_modified=lm,
                             sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw),
                             entries=len(ents), unparseable_lines=len(bad),
-                            upstream=upstream_commit(url)))
+                            upstream=upstream))
     rules = [i for i in items if i['kind'] not in ('RULE-SET', 'DOMAIN-SET')]
     manifest = dict(
         name=a.name, source=a.conf, repo_commit=rev,
