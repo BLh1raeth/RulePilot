@@ -47,7 +47,7 @@
         "gen:exceptions:04",
         "rules/09-steam-cn.list",
         "rules/07-overseas-legacy.list",
-        "rules/08-ads-johnshall.list",
+        "rules/08-ads-ruleset.list",
         "rules/10-ads-remote.list",
         "rules/11-overseas-services.list",
         "rules/12-cn-tencent.list",

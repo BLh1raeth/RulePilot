@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # pinned self-references need history and tags
       - name: Rebuild every target from src/ and compare bytes
         run: python3 scripts/build.py --check
       - name: Frozen baselines match their manifests
@@ -35,6 +37,16 @@ jobs:
               print(('OK ' if ok else 'BAD'), m.parent, got)
           sys.exit(bad)
           PY
+      - name: Self-pinned remote sets match the working tree and are tagged
+        run: python3 scripts/check_pins.py
+      - name: Ads ruleset reproducible from pinned upstream blob + review delta
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 scripts/update_ads_ruleset.py --check; rc=$?
+          if [ $rc -eq 2 ]; then echo "::warning::upstream blob unavailable; committed rulesets/ads.list is the reviewed copy"; exit 0; fi
+          exit $rc
       - name: Privacy guard (no logs, databases, keys or certificates)
         run: |
           set -e
@@ -48,6 +60,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # pinned self-references need history and tags
       - run: python3 -m unittest discover -s tests -v
 
   harness:
@@ -55,12 +69,15 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # pinned self-references need history and tags
       - name: Static checks + expectations on every config target
         run: |
           set -e
+          MAPS=$(python3 scripts/check_pins.py --maps)  # resolve self-pinned sets from the checkout
           for conf in $(python3 -c "import json;print(' '.join(t['output'] for t in json.load(open('src/targets.json'))['targets'].values() if t.get('kind','config')=='config'))"); do
             echo "== $conf"
-            python3 -m tools.harness check "$conf" --map "$(cat src/local-url-prefix.txt 2>/dev/null || echo none)=." --max-examples 3
+            python3 -m tools.harness check "$conf" $MAPS --max-examples 3
           done
 
   policy-diff:
@@ -68,13 +85,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # pinned self-references need history and tags
       - name: Policy diff vs frozen baseline (unapproved changes fail)
         run: |
           set -e
           BASE=$(cat baseline/CURRENT)
+          MAPS=$(python3 scripts/check_pins.py --maps)
           for conf in $(python3 -c "import json;print(' '.join(t['output'] for t in json.load(open('src/targets.json'))['targets'].values() if t.get('kind','config')=='config'))"); do
             echo "== baseline/$BASE -> $conf"
             python3 -m tools.harness diff "baseline/$BASE/RulePilot.conf" "$conf" \
               --approved baseline/approved-changes.tsv \
-              --map "$(cat src/local-url-prefix.txt 2>/dev/null || echo none)=."
+              $MAPS
           done

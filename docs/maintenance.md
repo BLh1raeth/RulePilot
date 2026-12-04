@@ -84,6 +84,44 @@ GitHub Actions（`.github/workflows/ci.yml`）的 4 个必需检查：
 4. **合并必须由仓库所有者审核**；AI 维护者不得自行合并到 main，也不得强推。
 5. 发版后：更新版本号与 CHANGELOG；`python3 scripts/freeze_baseline.py vX.Y.Z` 冻结新基线；`echo vX.Y.Z > baseline/CURRENT`；清空 `approved-changes.tsv` 的数据行（与发版同一 PR 或紧随其后的 PR）。
 
+## 4a. 广告规则集 `rulesets/ads.list`（canary 起使用）
+
+来源：Johnshall/Shadowrocket-ADBlock-Rules-Forever `sr_cnip_ad.conf`，许可证 **CC BY-SA 4.0**（上游 LICENSE 文件原文），允许再分发，前提是署名并以相同许可证发布；`rulesets/ads.list` 头部带署名和许可证声明。上游 `release` 分支每天被强推成单个提交，**上游 commit 不可长期固定**，因此固定的是文件的 git blob SHA（`src/rulesets/ads/upstream.json`），持久副本就是本仓库审核过的 `rulesets/ads.list`。
+
+- 生成：`python3 scripts/update_ads_ruleset.py`（取固定 blob → 提取 DOMAIN-SUFFIX Reject → 套用 `src/rulesets/ads/delta.tsv`）。`--check` 只校验。
+- 审核差异 `delta.tsv`：`op(add/remove)<TAB>rule<TAB>after<TAB>reason<TAB>ref<TAB>comment`，每行必须有理由与出处；删除项不在上游、或新增项已存在时脚本报错（防止 delta 过期）。
+- 引用：canary 用 `RULE-SET,https://raw.githubusercontent.com/BLh1raeth/RulePilot/<40位提交SHA>/rulesets/ads.list,REJECT`，**禁止引用 main 或任何分支**。该提交必须被一个标签包含（当前 `ads-ruleset-v1`），以免 squash 合并或删分支后失效；**标签不得删除或移动**。`scripts/check_pins.py` 在 CI 中校验：提交存在、被标签包含、`git show <SHA>:rulesets/ads.list` 与工作区文件逐字节一致；harness 通过 `--map` 用检出的文件展开该规则集。
+
+### 升级（bump）流程
+1. 下载上游当前 `sr_cnip_ad.conf` 到仓库外：`curl -o /tmp/up.conf https://raw.githubusercontent.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever/release/sr_cnip_ad.conf`
+2. `python3 scripts/update_ads_ruleset.py --upstream /tmp/up.conf --bump`（重新固定 blob 与构建时间并生成）。若 delta 报"remove 不在上游"，说明上游已删除该条，删掉 delta 行即可。
+3. `git diff --stat rulesets/ads.list` 并审阅新增/删除域名；对需要保留直连/代理的服务域名加 delta `remove` 行或在 `exceptions.tsv` 加例外。
+4. 提交 `rulesets/ads.list` 等 → 打新标签 `ads-ruleset-vN` 并推送 → 在 `src/rules/08-ads-ruleset.list` 把 SHA 改成该提交 → `python3 scripts/build.py` → policy diff；预期的新拦截写入 `approved-changes.tsv` → PR。
+
+### 拉取失败的行为
+- Shadowrocket：远程规则集拉取失败时继续使用本地缓存的上一版；**首次安装且从未拉取成功**时该规则集为空，即广告不被拦截（仅广告"放行"，不影响直连/代理分流）。固定 SHA 的 URL 内容不变，因此缓存永不过期失配。
+- harness / CI：`check` 对拉取失败或空内容报 `fail`；`diff` 拒绝在远程集不可用时给结论（退出非零），两侧共用同一次拉取结果。本仓库自引用的规则集在 CI 中从检出读取，不依赖 raw CDN。`update_ads_ruleset.py --check` 在上游 blob 不可得时退出 2，CI 只给 warning（已提交副本即审核版本）。
+
+### 回滚
+把 `08-ads-ruleset.list` 的 SHA 改回上一标签的提交（或 canary 改回内嵌的 `rules/08-ads-johnshall.list`），重建、PR。
+
+## 4b. canary 渠道
+
+- 文件 `canary/RulePilot.conf`，`update-url` 指向 `canary` 分支：`https://raw.githubusercontent.com/BLh1raeth/RulePilot/canary/canary/RulePilot.conf`。
+- 只从实验分支发布：审核后 `git push origin <实验分支>:canary`（快进；禁止强推）。`preview/RulePilot.conf` 及其 URL 不受影响。
+- canary 与 preview 的 `[General]` 只差 `update-url`（DNS/IPv6/MITM 由单元测试锁定），策略差异必须为 0 或列入 `approved-changes.tsv`。
+
+## 4c. 其他远程集状态（未改动，建议）
+
+| 远程集 | 仓库状态 | 许可证 | 建议 |
+|---|---|---|---|
+| blackmatrix7 SteamCN / AdvertisingLite / GitHub / YouTube / Telegram / Google / China_Domain | ios_rule_script **已归档**（只读，不再更新） | GPL-2.0 | 内容已冻结，改为固定到 commit SHA 不改变内容但消除 master 被改写的风险；`baseline/v3.2.9/manifest.json` 已记录各文件最后提交与固定 URL。长期需替换为维护中的来源（需单独做覆盖与许可证对比） |
+| poohyeban China-v2fly-Domain | 活跃（每日更新） | MIT（数据源 v2fly，MIT） | 目前跟随 main；可固定 SHA 并按 4a 的方式定期 bump，代价是国内新域名生效变慢 |
+
+## 4d. 日常例行任务
+
+main 已开启分支保护（含管理员）。例行任务不能再直推 main：发现明确错误时切 `fix/<日期>-<主题>` 分支 → 修改 `src/` → 构建 → 本地全量检查 → `gh pr create` → 报告 PR 链接，等待所有者审核合并。
+
 ## 5. 回滚
 
 - 配置回滚：`git revert <合并提交>` 走 PR；或者把 `src/` 恢复为某个基线（`baseline/<版本>/RulePilot.conf` 是可直接使用的原样文件）。

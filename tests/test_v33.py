@@ -277,3 +277,18 @@ class AdsRulesetTests(unittest.TestCase):
         self.assertIn('Johnshall', txt)
         n = sum(1 for l in txt.splitlines() if l and not l.startswith('#'))
         self.assertIn('# Entries: %d' % n, txt)
+
+
+class PinTests(unittest.TestCase):
+    def test_self_references_are_sha_pinned(self):
+        import re
+        for t in build.load_targets().values():
+            txt = (ROOT / t['output']).read_text()
+            for url in re.findall(r'https://raw\.githubusercontent\.com/BLh1raeth/RulePilot/[^\s,]+', txt):
+                if 'update-url' in txt.split(url)[0].splitlines()[-1]:
+                    continue  # the channel's own update-url follows a branch by design
+                self.assertRegex(url, r'/RulePilot/[0-9a-f]{40}/', url)
+
+    def test_preview_update_url_unchanged(self):
+        self.assertIn('update-url = https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf',
+                      (ROOT / 'preview' / 'RulePilot.conf').read_text())
