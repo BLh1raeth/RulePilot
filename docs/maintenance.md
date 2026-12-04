@@ -118,14 +118,49 @@ python3 scripts/build.py && python3 scripts/check_pins.py
 - 只从实验分支发布：审核后 `git push origin <实验分支>:canary`（快进；禁止强推）。`preview/RulePilot.conf` 及其 URL 不受影响。
 - canary 与 preview 的 `[General]` 只差 `update-url`（DNS/IPv6/MITM 由单元测试锁定），策略差异必须为 0 或列入 `approved-changes.tsv`。
 
-## 4c. 其他远程集状态（未改动，建议）
+## 4c. 第三方远程集（SHA 固定）
 
-| 远程集 | 仓库状态 | 许可证 | 建议 |
+清单与固定 SHA 在 `src/remote-pins.json`。`scripts/bump_remote_pins.py --sync` 把其中的 URL 写回 `src/rules/*.list`。配置里禁止再引用 `master` / `main` 这类会移动的分支名。
+
+| 远程集 | 仓库状态 | 许可证 | 策略 |
 |---|---|---|---|
-| blackmatrix7 SteamCN / AdvertisingLite / GitHub / YouTube / Telegram / Google / China_Domain | ios_rule_script **已归档**（只读，不再更新） | GPL-2.0 | 内容已冻结，改为固定到 commit SHA 不改变内容但消除 master 被改写的风险；`baseline/v3.2.9/manifest.json` 已记录各文件最后提交与固定 URL。长期需替换为维护中的来源（需单独做覆盖与许可证对比） |
-| poohyeban China-v2fly-Domain | 活跃（每日更新） | MIT（数据源 v2fly，MIT） | 目前跟随 main；可固定 SHA 并按 4a 的方式定期 bump，代价是国内新域名生效变慢 |
+| blackmatrix7 SteamCN / AdvertisingLite / GitHub / YouTube / Telegram / Google / China_Domain | ios_rule_script **已归档** | GPL-2.0 | URL 已固定到各文件最后一次修改的 commit；`bump: false`，例行任务不得自动升级。长期需替换为维护中的来源（单独做覆盖与许可证对比） |
+| poohyeban China-v2fly-Domain | 活跃（每日更新） | MIT（数据源 v2fly，MIT） | URL 已固定到 commit；`bump: true`。国内新域名要等例行 bump PR 合并后才生效 |
+
+### 检查与升级（bump）
+
+```sh
+python3 scripts/bump_remote_pins.py --check           # 本地一致性 + 与上游 tip 比较
+python3 scripts/bump_remote_pins.py --check --offline # 只检查 json 与 src 是否一致
+# --check 退出 0：已是最新；退出 2：bumpable 的 pin 有更新；退出 1：出错
+python3 scripts/bump_remote_pins.py --bump            # 升级所有已变动的 bump:true 项（当前即 china-v2fly）
+python3 scripts/bump_remote_pins.py --bump china-v2fly
+```
+
+`--bump` 会：取该文件在跟踪分支上的最新 commit → 校验内容并更新 `remote-pins.json` 与引用它的 list → `python3 scripts/build.py` → 对 `HEAD:preview/RulePilot.conf`（可用 `--against` 覆盖）做 harness 策略差异。不提交、不填写 `approved-changes.tsv`、不开 PR。
+
+退出码：`0` 无需升级或升级后 0 条未批准策略变化；`1` 出错；`3` 已改文件但存在未批准策略变化，必须人工审阅后开 PR。
+
+归档来源（blackmatrix7）即使上游 tip 有变化也不会被 `--bump` 改写。
+
+### 例行任务应运行的命令
+
+每周（或每日检查里每周一次）在最新 `main` 上：
+
+```sh
+python3 scripts/bump_remote_pins.py --check
+# 若退出码为 2：
+python3 scripts/bump_remote_pins.py --bump
+# 然后：本地单元测试 + harness check；把 src/remote-pins.json、被改写的 list 与生成物提交到
+# 分支 bump/china-v2fly-<短SHA>，用 gh pr create 开 PR，等待所有者审核。不得直推 main。
+# 若 --bump 退出 3，在 PR 正文附上策略差异，不要把变化写入 approved-changes.tsv，除非所有者明确批准。
+```
+
+`--check` 在退出 0 或网络失败以外的退出 1 时不应开 PR。上游 blob 暂不可用时视为检查失败并改日重试，不要回退固定 SHA。
 
 ## 4d. 日常例行任务
+
+每周按 4c 运行 `python3 scripts/bump_remote_pins.py --check`，退出 2 时再 `--bump` 并开 PR。
 
 main 已开启分支保护（含管理员）。例行任务不能再直推 main：发现明确错误时切 `fix/<日期>-<主题>` 分支 → 修改 `src/` → 构建 → 本地全量检查 → `gh pr create` → 报告 PR 链接，等待所有者审核合并。
 

@@ -12,5 +12,5 @@ DOMAIN-SUFFIX,st.dl.pinyuncloud.com,DIRECT
 DOMAIN-SUFFIX,steampipe.steamcontent.tnkjmec.com,DIRECT
 DOMAIN-SUFFIX,steampowered.com.8686c.com,DIRECT
 DOMAIN-SUFFIX,steamstatic.com.8686c.com,DIRECT
-RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/SteamCN/SteamCN.list,DIRECT,update-interval=86400
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0fa60782abfe70f58da510e90d9086136cf0d855/rule/Shadowrocket/SteamCN/SteamCN.list,DIRECT,update-interval=86400
 
