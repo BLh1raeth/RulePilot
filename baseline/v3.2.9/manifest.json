@@ -1,0 +1,223 @@
+{
+  "name": "v3.2.9",
+  "source": "preview/RulePilot.conf",
+  "repo_commit": "7a47ff5713e1389c6772812372c5e8191e5515f9",
+  "frozen_at": "2026-12-04T09:23:52+0800",
+  "file": {
+    "sha256": "256dce32ce662d27b8a1820eb373f3ad743847e66a38bc1d7c49f46cd6d760ad",
+    "bytes": 2208153,
+    "lines": 55882,
+    "local_rules": 55785,
+    "remote_refs": 8
+  },
+  "remote_sets": [
+    {
+      "line": 55486,
+      "type": "RULE-SET",
+      "policy": "DIRECT",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/SteamCN/SteamCN.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"9a427821a12683f3c94df8f611940e7246625deaf397851df2b076e4de78ea75\"",
+      "last_modified": null,
+      "sha256": "82c144434e9199c524d95caa8e3659c9f6f1de9fd23b223a58b5d3c821923936",
+      "bytes": 662,
+      "entries": 17,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/SteamCN/SteamCN.list",
+        "commit": "0fa60782abfe70f58da510e90d9086136cf0d855",
+        "commit_date": "2025-06-17T07:19:38Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0fa60782abfe70f58da510e90d9086136cf0d855/rule/Shadowrocket/SteamCN/SteamCN.list"
+      }
+    },
+    {
+      "line": 55489,
+      "type": "DOMAIN-SET",
+      "policy": "REJECT",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/AdvertisingLite/AdvertisingLite_Domain.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"c4bd82a24bd5d84ddede6e8c7d087081a8f3d179fd1870f719b528d5bc43d9f5\"",
+      "last_modified": null,
+      "sha256": "e43ab7970cfa5bde9b222a18c0f5673dcced42e1bfada25f04254a514231ec34",
+      "bytes": 595771,
+      "entries": 37692,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/AdvertisingLite/AdvertisingLite_Domain.list",
+        "commit": "a75313d36b049b8aca5b26beffafb1b0ec8c564d",
+        "commit_date": "2025-12-21T16:23:05Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/a75313d36b049b8aca5b26beffafb1b0ec8c564d/rule/Shadowrocket/AdvertisingLite/AdvertisingLite_Domain.list"
+      }
+    },
+    {
+      "line": 55725,
+      "type": "RULE-SET",
+      "policy": "PROXY",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/GitHub/GitHub.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"b9d5953b92bc4f58183cf13e4981ada6e66377e750bfb3eabbed73abc55523a6\"",
+      "last_modified": null,
+      "sha256": "ced8ab0ecda5775d04ec8ee6a57b282181108565331a6a1d85e9a26fee25d79b",
+      "bytes": 1117,
+      "entries": 31,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/GitHub/GitHub.list",
+        "commit": "0fa60782abfe70f58da510e90d9086136cf0d855",
+        "commit_date": "2025-06-17T07:19:38Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0fa60782abfe70f58da510e90d9086136cf0d855/rule/Shadowrocket/GitHub/GitHub.list"
+      }
+    },
+    {
+      "line": 55726,
+      "type": "RULE-SET",
+      "policy": "PROXY",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/YouTube/YouTube.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"caef0f2f4654a03ecc946519a18b0a320e4a23e363634cecd6eb1307bd11d9d8\"",
+      "last_modified": null,
+      "sha256": "f764cd91a779982225b3553ece8033c86a6545f4990f5fefd356805de962aee9",
+      "bytes": 5436,
+      "entries": 190,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/YouTube/YouTube.list",
+        "commit": "0fa60782abfe70f58da510e90d9086136cf0d855",
+        "commit_date": "2025-06-17T07:19:38Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/0fa60782abfe70f58da510e90d9086136cf0d855/rule/Shadowrocket/YouTube/YouTube.list"
+      }
+    },
+    {
+      "line": 55727,
+      "type": "RULE-SET",
+      "policy": "PROXY",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/Telegram/Telegram.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"536fc75e57b8eb145657a44f4deb612d84b9b7ec519c8274af95f431745959fd\"",
+      "last_modified": null,
+      "sha256": "09f093cce5b3e2994147a2640e03040aac75e1db7bf2103fd1c9a2509b0176ab",
+      "bytes": 1338,
+      "entries": 40,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/Telegram/Telegram.list",
+        "commit": "a75313d36b049b8aca5b26beffafb1b0ec8c564d",
+        "commit_date": "2025-12-21T16:23:05Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/a75313d36b049b8aca5b26beffafb1b0ec8c564d/rule/Shadowrocket/Telegram/Telegram.list"
+      }
+    },
+    {
+      "line": 55728,
+      "type": "RULE-SET",
+      "policy": "PROXY",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/Google/Google.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"d81fb77d33d7b9779530432287e6129acefb678420259718a293221521488cd5\"",
+      "last_modified": null,
+      "sha256": "c6efe08ab4c0a12ddba20f5e75abfba2dd63a42b810f8cb5c303433a38e93b73",
+      "bytes": 19777,
+      "entries": 698,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/Google/Google.list",
+        "commit": "d607096c765c43118944fc9441a350404c82df67",
+        "commit_date": "2026-05-11T18:44:43Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/d607096c765c43118944fc9441a350404c82df67/rule/Shadowrocket/Google/Google.list"
+      }
+    },
+    {
+      "line": 55729,
+      "type": "RULE-SET",
+      "policy": "DIRECT",
+      "url": "https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/China/Sources/China-v2fly-Domain.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"32958d5a68429f0552dfee5defc8b8e1f3d340529b0a2f92db3dd947731cf371\"",
+      "last_modified": null,
+      "sha256": "3b58a52ee776a5f9a768b105de78e63ec3b2a593cd535dbcb66a3a40887c710d",
+      "bytes": 186433,
+      "entries": 6847,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "poohyeban/shadowrocket-rules",
+        "ref": "main",
+        "path": "rules/China/Sources/China-v2fly-Domain.list",
+        "commit": "19e4bdad1caefe503c1bf247e44723f104ccf41f",
+        "commit_date": "2026-12-03T18:49:11Z",
+        "archived": false,
+        "license": "MIT",
+        "pinned_raw_url": "https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/19e4bdad1caefe503c1bf247e44723f104ccf41f/rules/China/Sources/China-v2fly-Domain.list"
+      }
+    },
+    {
+      "line": 55730,
+      "type": "DOMAIN-SET",
+      "policy": "DIRECT",
+      "url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/China/China_Domain.list",
+      "options": [
+        "update-interval=86400"
+      ],
+      "http_status": 200,
+      "etag": "\"b05d054757bff94164d7c00ed7d8c5844c5d07383873d199c165acc2bef3b7ea\"",
+      "last_modified": null,
+      "sha256": "d35eec789ae09a6d2b6dd48ed2c52d6d811f433b1e73a92b2f9246b778fa7923",
+      "bytes": 51067,
+      "entries": 3689,
+      "unparseable_lines": 0,
+      "upstream": {
+        "repo": "blackmatrix7/ios_rule_script",
+        "ref": "master",
+        "path": "rule/Shadowrocket/China/China_Domain.list",
+        "commit": "4448e02fd1149a51f9291ba89e259d8d1ed512a7",
+        "commit_date": "2026-06-21T18:41:08Z",
+        "archived": true,
+        "license": "GPL-2.0",
+        "pinned_raw_url": "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/4448e02fd1149a51f9291ba89e259d8d1ed512a7/rule/Shadowrocket/China/China_Domain.list"
+      }
+    }
+  ]
+}

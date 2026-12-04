@@ -1,75 +1,108 @@
-"""Local V3 migration; original input is required, not redistributed."""
+"""Deterministic RulePilot build: src/ is the single source of truth.
+
+    python3 scripts/build.py            # write every target listed in src/targets.json
+    python3 scripts/build.py --check    # rebuild in memory, fail if any output differs
+    python3 scripts/build.py --target preview --stdout
+
+Each target concatenates its parts byte-for-byte. A part is either a path under
+src/ or a generator reference "gen:<name>[:<arg>]" (see GENERATORS). No network,
+no timestamps, no environment input: identical sources give identical bytes.
+"""
 from pathlib import Path
-import re, argparse, collections
+import argparse, hashlib, json, sys
 
-CHINA_NEW = 'RULE-SET,https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/China/Sources/China-v2fly-Domain.list,DIRECT,update-interval=86400'
-ADD = {
-'Tencent & WeChat': [('DOMAIN-SUFFIX','qlogo.cn'),('DOMAIN-SUFFIX','wxqcloud.qq.com.cn')],
-'Gaming & inventory': [('DOMAIN-SUFFIX','xiaoheihe.cn'),('DOMAIN','imgheybox.max-c.com'),('DOMAIN','img.zbt.com'),('DOMAIN','resources.zbt.com')],
-'ByteDance': [('DOMAIN-SUFFIX','bytemaimg.com'),('DOMAIN-SUFFIX','bytemastatic.com'),('DOMAIN','perfops.byte-test.com')],
-'JD resources': [('DOMAIN','jstatic.3.cn')],
-'Apple certificate and system': [('DOMAIN','ocsp.digicert.cn'),('DOMAIN','cacerts.digicert.cn'),('DOMAIN','configuration.apple.com'),('DOMAIN','time.apple.com'),('DOMAIN','time-ios.apple.com'),('DOMAIN','weatherkit.apple.com'),('DOMAIN','amp-api.sandbox.apple.com'),('DOMAIN','register-development.appattest.apple.com')],
-}
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / 'src'
+GENERATORS = {}
 
-def parse(line):
-    return tuple(x.strip() for x in line.split(' //',1)[0].split(','))
-def rules(lines):
-    return [s.strip() for s in lines if s.strip() and not s.lstrip().startswith('#')]
-def group_dom(line):
-    h=parse(line)[1]
-    sets={
-      'Tencent & WeChat': 'qq.com tencent.com qpic.cn gtimg.cn gtimg.com wechat.com weixin.com wechatpay.com tenpay.com qcloud.com myqcloud.com',
-      'Gaming & inventory':'c5game.com igxe.cn buff.163.com youpin898.com youpinimg.com',
-      'ByteDance':'douyin.com douyinvod.com douyinpic.com douyinstatic.com amemv.com snssdk.com pstatp.com byteimg.com bytedance.com bytedance.net toutiao.com toutiaoimg.com ixigua.com',
-      'JD resources':'jd.com 360buyimg.com jdpay.com',
-      'DNS bootstrap':'doh.pub dns.alidns.com',
-      'Apple regional resources':'mzstatic.com apple.com.cn',
-    }
-    for k, vals in sets.items():
-        if any(h==v or h.endswith('.'+v) for v in vals.split()): return k
-    return 'Other domestic services'
 
-def build(src, private_rules=()):
-    before, rest=src.split('[Rule]',1); body, tail=rest.split('[URL Rewrite]',1)
-    blocks={}; cur=None
-    for line in body.splitlines():
-        m=re.match(r'# (\d\d) \|',line)
-        if m: cur=int(m[1]); blocks[cur]=[]
-        elif cur and line.strip() and not line.lstrip().startswith('#'): blocks[cur].append(line.strip())
-    assert set(blocks)==set(range(1,15)), 'Unexpected V3 source layout'
-    sections=[]
-    def put(name,lines): sections.append((name,lines))
-    put('01 Explicit advertising conflict fixes',blocks[1])
-    put('02 Narrow business exceptions',blocks[2]+list(private_rules))
-    put('03 Apple system: exact candidates (test on device)',blocks[3]+[','.join((k,d,'DIRECT')) for k,d in ADD['Apple certificate and system']])
-    put('04 Legacy proxy compatibility exceptions',blocks[4])
-    put('05 Local advertising and telemetry snapshot (legacy; not auto-pruned)',blocks[5])
-    put('06 Steam mainland downloads',blocks[6]+blocks[7])
-    put('07 Archived advertising supplement (compatibility only)',blocks[8])
-    put('08 Overseas services and diagnostics',blocks[9])
-    domestic=collections.defaultdict(list)
-    for line in blocks[10]: domestic[group_dom(line)].append(line)
-    for group, additions in ADD.items():
-        if group!='Apple certificate and system': domestic[group].extend(','.join((k,d,'DIRECT')) for k,d in additions)
-    for group, lines in domestic.items(): put('09 Domestic / '+group,lines)
-    put('10 Archived overseas rulesets (compatibility only)',blocks[11])
-    put('11 Maintained China domain source (new; policy-free)',[CHINA_NEW])
-    put('12 Archived China domain fallback (migration compatibility)',blocks[12])
-    put('13 IP-only rules (no-resolve)',blocks[13])
-    put('14 GEOIP and final',blocks[14])
-    seen={}; dup=0; out=[]; counts={}
-    for name, lines in sections:
-        kept=[]
-        for line in lines:
-            p=parse(line); key=p[:1] if p[0]=='FINAL' else p[:2]
-            if key in seen:
-                if seen[key]!=p: raise ValueError('conflicting rule '+str(key))
-                dup+=1;continue
-            seen[key]=p;kept.append(line)
-        counts[name]=len(kept);out += ['', '# '+name, *kept]
-    head=before.replace('Personal Balanced V3 |','Personal Balanced V3.1 |').replace('基于 V2.1 / Johnshall；公共列表来自 blackmatrix7。','基于 V3 / Johnshall；blackmatrix7 归档兼容，国内规则新增 poohyeban。')
-    return head+'[Rule]\n'+'\n'.join(out)+'\n\n[URL Rewrite]'+tail,counts,dup
+def generator(name):
+    def deco(fn):
+        GENERATORS[name] = fn
+        return fn
+    return deco
 
-if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('source',type=Path);a.add_argument('output',type=Path);a.add_argument('--private-rules',type=Path);args=a.parse_args()
-    text,counts,dup=build(args.source.read_text(),rules(args.private_rules.read_text().splitlines()) if args.private_rules else ());args.output.write_text(text);print('rules',sum(counts.values()),'duplicates removed',dup);print('\n'.join(f'{k}: {v}' for k,v in counts.items()))
+
+def load_targets():
+    return json.loads((SRC / 'targets.json').read_text(encoding='utf-8'))['targets']
+
+
+def render_part(part):
+    if part.startswith('gen:'):
+        name, _, arg = part[4:].partition(':')
+        if name not in GENERATORS:
+            raise SystemExit('unknown generator: %s' % name)
+        return GENERATORS[name](arg)
+    p = SRC / part
+    data = p.read_bytes().decode('utf-8')
+    if '\r' in data:
+        raise SystemExit('CR characters are not allowed: %s' % part)
+    return data
+
+
+def render(target):
+    out = ''.join(render_part(p) for p in target['parts'])
+    lint(out, target)
+    return out.encode('utf-8')
+
+
+FORBIDDEN = ('ca-p12', 'ca-passphrase', '[Proxy]', '[Proxy Group]', 'password=', 'uuid=')
+
+
+def lint(text, target):
+    low = text.lower()
+    for bad in FORBIDDEN:
+        if bad.lower() in low:
+            raise SystemExit('forbidden content %r in target %s' % (bad, target.get('output')))
+    if target.get('kind', 'config') == 'config':
+        for sec in ('[General]', '[Rule]', '[MITM]'):
+            if sec not in text:
+                raise SystemExit('missing section %s in %s' % (sec, target['output']))
+        rules = [l for l in text.split('[Rule]', 1)[1].split('[URL Rewrite]', 1)[0].splitlines()
+                 if l.strip() and not l.lstrip().startswith('#')]
+        if not rules or not rules[-1].startswith('FINAL,'):
+            raise SystemExit('FINAL must be the last rule in %s' % target['output'])
+
+
+def sha256(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+# Generators are registered by importing modules that use @generator.
+try:
+    import build_generators  # noqa: F401  (scripts/build_generators.py, optional)
+except ImportError:
+    pass
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--target', action='append')
+    ap.add_argument('--stdout', action='store_true')
+    a = ap.parse_args(argv)
+    targets = load_targets()
+    names = a.target or list(targets)
+    bad = 0
+    for name in names:
+        t = targets[name]
+        data = render(t)
+        out = ROOT / t['output']
+        if a.stdout:
+            sys.stdout.buffer.write(data)
+            continue
+        if a.check:
+            cur = out.read_bytes() if out.exists() else b''
+            ok = cur == data
+            bad += not ok
+            print('%-8s %s %s sha256=%s' % ('OK' if ok else 'DIFFERS', name, t['output'], sha256(data)))
+        else:
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(data)
+            print('wrote %s %s sha256=%s' % (name, t['output'], sha256(data)))
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    raise SystemExit(main())

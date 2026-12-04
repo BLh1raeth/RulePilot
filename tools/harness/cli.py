@@ -7,7 +7,7 @@ import time
 from collections import Counter
 
 from .engine import Rule, Engine, parse_conf, parse_remote
-from . import remote as R, checks as C
+from . import remote as R, checks as C, corpus as K, replay as RP
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CACHE = os.path.join(HERE, 'cache')
@@ -15,7 +15,14 @@ DEFAULT_EXPECT = os.path.join(HERE, 'expectations.tsv')
 UNSUPPORTED = ('USER-AGENT', 'URL-REGEX', 'PROCESS-NAME', 'DST-PORT', 'SRC-IP-CIDR', 'IP-ASN')
 
 
-def build(conf_path, cache, offline, max_age, findings, remote_info):
+def map_url(url, url_map):
+    for prefix, local in url_map or ():
+        if url.startswith(prefix):
+            return os.path.join(local, url[len(prefix):])
+    return url
+
+
+def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=None):
     with open(conf_path, encoding='utf-8') as fh:
         text = fh.read()
     items, errs = parse_conf(text)
@@ -28,7 +35,7 @@ def build(conf_path, cache, offline, max_age, findings, remote_info):
         k = it['kind']
         if k in ('RULE-SET', 'DOMAIN-SET'):
             url = it['value']
-            res = R.fetch(url, cache, offline, max_age, conf_dir=conf_dir)
+            res = R.fetch(map_url(url, url_map), cache, offline, max_age, conf_dir=conf_dir)
             ents, bad = parse_remote(res['body'], k) if res['body'] else ([], [])
             kinds = Counter(e[0] for e in ents)
             info = dict(
@@ -133,10 +140,33 @@ def main(argv=None):
     q.add_argument('--cache', default=DEFAULT_CACHE)
     q.add_argument('--offline', action='store_true')
     q.add_argument('--max-age', type=int, default=0)
+    d = sub.add_parser('diff', help='policy diff between two configs over the expanded corpus')
+    d.add_argument('old')
+    d.add_argument('new')
+    d.add_argument('--approved', help='TSV of approved changes (host_or_.suffix, old, new, reason)')
+    d.add_argument('--expect', default=DEFAULT_EXPECT)
+    d.add_argument('--json', metavar='FILE')
+    rp = sub.add_parser('replay', help='replay a local Shadowrocket log export against a config')
+    rp.add_argument('conf')
+    rp.add_argument('log', help='.db/.sqlite (table logging) or TSV/CSV with host[,ip][,observed][,count]')
+    rp.add_argument('--json', metavar='FILE')
+    rp.add_argument('--top', type=int, default=30)
+    for p in (c, q, d, rp):
+        if p in (d, rp):
+            p.add_argument('--cache', default=DEFAULT_CACHE)
+            p.add_argument('--offline', action='store_true')
+            p.add_argument('--max-age', type=int, default=0)
+        p.add_argument('--map', action='append', default=[], metavar='URL_PREFIX=DIR',
+                       help='resolve remote URLs with this prefix from a local directory')
     a = ap.parse_args(argv)
+    url_map = [tuple(m.split('=', 1)) for m in a.map]
+    if a.cmd == 'diff':
+        return cmd_diff(a, url_map)
+    if a.cmd == 'replay':
+        return cmd_replay(a, url_map)
     t0 = time.time()
     findings, rinfo = [], []
-    items, rules = build(a.conf, a.cache, a.offline, a.max_age, findings, rinfo)
+    items, rules = build(a.conf, a.cache, a.offline, a.max_age, findings, rinfo, url_map)
     eng = Engine(rules)
     if a.cmd == 'match':
         m = eng.match(a.host, getattr(a, 'ip', None), getattr(a, 'country', None))
@@ -186,6 +216,54 @@ def main(argv=None):
     if a.json != '-':
         text_report(rep, a.max_examples)
     return 1 if cnt['fail'] else 0
+
+
+def _load(path, a, url_map):
+    findings, rinfo = [], []
+    _, rules = build(path, a.cache, a.offline, a.max_age, findings, rinfo, url_map)
+    bad = [f for f in findings if f['code'].startswith('remote-unavailable') or f['code'] == 'remote-empty']
+    if bad:
+        raise SystemExit('cannot evaluate %s: %s' % (path, '; '.join(f['msg'] for f in bad)))
+    return rules, rinfo
+
+
+def cmd_diff(a, url_map):
+    old, oi = _load(a.old, a, url_map)
+    new, ni = _load(a.new, a, url_map)
+    exp = [e['host'] for e in load_expect(a.expect)] if os.path.exists(a.expect) else []
+    hosts = K.corpus_from([old, new], exp)
+    ch = K.policy_diff(old, new, hosts, K.load_approved(a.approved))
+    un = [c for c in ch if not c['approved']]
+    rep = dict(old=a.old, new=a.new, corpus=len(hosts), rules_old=len(old), rules_new=len(new),
+               changes=len(ch), approved=len(ch) - len(un), unapproved=len(un), details=ch)
+    if a.json:
+        with (sys.stdout if a.json == '-' else open(a.json, 'w', encoding='utf-8')) as fh:
+            fh.write(json.dumps(rep, indent=1, ensure_ascii=False) + '\n')
+    if a.json != '-':
+        print('policy diff %s -> %s' % (a.old, a.new))
+        print('flattened rules: %d -> %d, corpus %d probes' % (len(old), len(new), len(hosts)))
+        print('changes: %d (approved %d, UNAPPROVED %d)' % (len(ch), len(ch) - len(un), len(un)))
+        for c in ch[:200]:
+            print('  %s %-40s %s -> %s   [%s => %s]%s' % (
+                'ok ' if c['approved'] else '!! ', c['host'], c['old'], c['new'],
+                c['old_rule'], c['new_rule'], '  ' + c['reason'] if c['reason'] else ''))
+    return 1 if un else 0
+
+
+def cmd_replay(a, url_map):
+    rules, _ = _load(a.conf, a, url_map)
+    out, stats = RP.replay(Engine(rules), RP.read_log(a.log))
+    rep = dict(conf=a.conf, stats=stats, rows=out)
+    if a.json:
+        with (sys.stdout if a.json == '-' else open(a.json, 'w', encoding='utf-8')) as fh:
+            fh.write(json.dumps(rep, indent=1, ensure_ascii=False) + '\n')
+    if a.json != '-':
+        print('replay %s: %s' % (a.conf, ', '.join('%s=%d' % kv for kv in sorted(stats.items()))))
+        mm = [r for r in out if r['status'] == 'mismatch']
+        for r in mm[:a.top]:
+            print('  %-40s observed %-6s predicted %-6s x%d via %s' % (
+                r['host'], r['observed'], r['predicted'], r['count'], r['rule']))
+    return 0
 
 
 def text_report(rep, mx):

@@ -1,7 +1,7 @@
 """Local subset validator; deliberately does not emulate remote sets, GEOIP or client DNS."""
 from pathlib import Path
 import argparse, ipaddress, re
-from build import parse, ADD
+from legacy_v3_migrate import parse, ADD
 
 def get_rules(text):
     body=text.split('[Rule]',1)[1].split('[URL Rewrite]',1)[0]

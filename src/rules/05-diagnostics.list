@@ -1,0 +1,7 @@
+# 05 Diagnostics / explicit exit testing
+DOMAIN-SUFFIX,dnscheck.tools,PROXY
+DOMAIN-SUFFIX,browserleaks.com,PROXY
+DOMAIN-SUFFIX,icanhazip.com,PROXY
+DOMAIN-SUFFIX,ipify.org,PROXY
+DOMAIN-SUFFIX,ipapi.co,PROXY
+

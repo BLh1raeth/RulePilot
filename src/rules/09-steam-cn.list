@@ -1,0 +1,16 @@
+# 09 Steam mainland downloads
+DOMAIN-SUFFIX,ecosteam.cn,DIRECT
+DOMAIN-SUFFIX,steamchina.com,DIRECT
+DOMAIN-SUFFIX,wmsjsteam.com,DIRECT
+DOMAIN-SUFFIX,csgo.wmsj.cn,DIRECT
+DOMAIN-SUFFIX,dota2.wmsj.cn,DIRECT
+DOMAIN-SUFFIX,dl.steam.clngaa.com,DIRECT
+DOMAIN-SUFFIX,dl.steam.ksyna.com,DIRECT
+DOMAIN-SUFFIX,st.dl.bscstorage.net,DIRECT
+DOMAIN-SUFFIX,st.dl.eccdnx.com,DIRECT
+DOMAIN-SUFFIX,st.dl.pinyuncloud.com,DIRECT
+DOMAIN-SUFFIX,steampipe.steamcontent.tnkjmec.com,DIRECT
+DOMAIN-SUFFIX,steampowered.com.8686c.com,DIRECT
+DOMAIN-SUFFIX,steamstatic.com.8686c.com,DIRECT
+RULE-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/SteamCN/SteamCN.list,DIRECT,update-interval=86400
+

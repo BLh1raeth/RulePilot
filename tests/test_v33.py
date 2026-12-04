@@ -1,0 +1,132 @@
+"""V3.3 tooling tests: deterministic build, policy diff, log replay, invariants. Offline."""
+import io, json, sqlite3, subprocess, sys, tempfile, unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+
+from tools.harness import cli, corpus as K, replay as RP
+from tools.harness.engine import Rule, Engine, parse_conf
+
+ROOT = Path(__file__).resolve().parent.parent
+FIX = ROOT / 'tests' / 'fixtures' / 'harness'
+sys.path.insert(0, str(ROOT / 'scripts'))
+import build  # noqa: E402
+
+
+def rules_of(path):
+    items, errs = parse_conf(Path(path).read_text())
+    assert not errs, errs
+    return [Rule(i, it['kind'], it['value'], it['policy'], 'L%d' % it['line'], it['line'])
+            for i, it in enumerate(items)]
+
+
+def general(text):
+    sec, out = None, {}
+    for ln in text.splitlines():
+        s = ln.strip()
+        if s.startswith('[') and s.endswith(']'):
+            sec = s
+            continue
+        if sec in ('[General]', '[MITM]') and '=' in s and not s.startswith('#'):
+            k, v = s.split('=', 1)
+            out[(sec, k.strip())] = v.strip()
+    return out
+
+
+class BuildTests(unittest.TestCase):
+    def test_check_passes_and_is_deterministic(self):
+        t = build.load_targets()
+        for name, tgt in t.items():
+            a, b = build.render(tgt), build.render(tgt)
+            self.assertEqual(a, b)
+            self.assertEqual(a, (ROOT / tgt['output']).read_bytes(), name)
+
+    def test_preview_byte_matches_frozen_baseline_when_unchanged(self):
+        man = json.loads((ROOT / 'baseline' / 'v3.2.9' / 'manifest.json').read_text())
+        data = (ROOT / 'baseline' / 'v3.2.9' / 'RulePilot.conf').read_bytes()
+        self.assertEqual(build.sha256(data), man['file']['sha256'])
+
+    def test_lint_rejects_secrets_and_missing_final(self):
+        with self.assertRaises(SystemExit):
+            build.lint('[General]\n[Rule]\nFINAL,PROXY\n[MITM]\nca-p12 = x\n', {'output': 'x'})
+        with self.assertRaises(SystemExit):
+            build.lint('[General]\n[Rule]\nDOMAIN,a.com,DIRECT\n[MITM]\n', {'output': 'x'})
+        build.lint('[General]\n[Rule]\nDOMAIN,a.com,DIRECT\nFINAL,PROXY\n[URL Rewrite]\n[MITM]\n', {'output': 'x'})
+
+    def test_dns_ipv6_mitm_invariant(self):
+        base = general((ROOT / 'baseline' / 'v3.2.9' / 'RulePilot.conf').read_text())
+        keys = {k for k in base if k[0] == '[MITM]' or any(
+            w in k[1] for w in ('dns', 'ipv6', 'hijack', 'fake-ip', 'skip-proxy', 'bypass', 'tun'))}
+        self.assertTrue(keys)
+        for name, tgt in build.load_targets().items():
+            if tgt.get('kind', 'config') != 'config':
+                continue
+            cur = general(build.render(tgt).decode())
+            for k in keys:
+                self.assertEqual(cur.get(k), base[k], '%s %s' % (name, k))
+
+
+class DiffTests(unittest.TestCase):
+    def test_reorder_is_policy_neutral_except_approved(self):
+        old, new = rules_of(FIX / 'diff-old.conf'), rules_of(FIX / 'diff-new.conf')
+        hosts = K.corpus_from([old, new])
+        ch = K.policy_diff(old, new, hosts, K.load_approved(FIX / 'diff-approved.tsv'))
+        self.assertEqual([(c['host'], c['old'], c['new'], c['approved']) for c in ch],
+                         [('cdn.example.com', 'PROXY', 'DIRECT', True)])
+
+    def test_shadowing_and_ip_change_detected(self):
+        old, new = rules_of(FIX / 'diff-old.conf'), rules_of(FIX / 'diff-shadow.conf')
+        hosts = K.corpus_from([old, new])
+        ch = {c['host']: c for c in K.policy_diff(old, new, hosts)}
+        self.assertEqual(ch['ads.example.com']['new'], 'PROXY')
+        self.assertIn('@192.0.2.0', ch)
+        self.assertFalse(any(c['approved'] for c in ch.values()))
+
+    def test_cli_diff_exit_codes(self):
+        f = io.StringIO()
+        with redirect_stdout(f):
+            self.assertEqual(cli.main(['diff', str(FIX / 'diff-old.conf'), str(FIX / 'diff-new.conf'),
+                                       '--approved', str(FIX / 'diff-approved.tsv'), '--expect', '/nonexistent']), 0)
+            self.assertEqual(cli.main(['diff', str(FIX / 'diff-old.conf'), str(FIX / 'diff-shadow.conf'),
+                                       '--expect', '/nonexistent']), 1)
+
+    def test_suffix_approval_pattern(self):
+        a = K.load_approved(FIX / 'diff-approved.tsv') + [dict(pattern='.example.org', old='*', new='REJECT', reason='')]
+        self.assertTrue(K.approved('x.example.org', 'PROXY', 'REJECT', a))
+        self.assertTrue(K.approved('example.org', 'DIRECT', 'REJECT', a))
+        self.assertFalse(K.approved('badexample.org', 'PROXY', 'REJECT', a))
+
+
+class ReplayTests(unittest.TestCase):
+    def eng(self):
+        return Engine(rules_of(FIX / 'diff-old.conf'))
+
+    def test_tsv_replay(self):
+        out, stats = RP.replay(self.eng(), RP.read_log(FIX / 'replay-sample.tsv'))
+        by = {r['host']: r for r in out}
+        self.assertEqual(by['ads.example.com']['status'], 'match')
+        self.assertEqual(by['www.example.cn']['status'], 'mismatch')
+        self.assertEqual(by['x.example.cn']['status'], 'match')  # URL reduced to host
+        self.assertEqual(by['ip-only.invalid']['predicted'], 'DIRECT')
+        self.assertEqual(by['unknown.example']['status'], 'no-observation')
+        self.assertEqual(stats, {'match': 10, 'mismatch': 2, 'no-observation': 1})
+
+    def test_sqlite_replay_excludes_global_mode(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'synthetic.db'
+            con = sqlite3.connect(p)
+            con.execute('CREATE TABLE logging(url,ua,result,type,created)')
+            con.executemany('INSERT INTO logging VALUES(?,?,?,?,?)', [
+                ('https://www.example.cn/a?token=x', 'ua', 'DOMAIN-SUFFIX,example.cn,DIRECT', 'DIRECT', '1'),
+                ('www.example.cn:443', 'ua', 'DOMAIN-SUFFIX,example.cn,DIRECT', 'DIRECT', '2'),
+                ('ads.example.com:443', 'ua', 'ROUTING,PROXY # node', 'PROXY', '3'),
+            ])
+            con.commit()
+            con.close()
+            out, stats = RP.replay(self.eng(), RP.read_log(p))
+        self.assertEqual(stats, {'match': 2, 'excluded-global': 1})
+        self.assertNotIn('token', json.dumps(out))
+        self.assertNotIn('node', json.dumps(out))
+
+
+if __name__ == '__main__':
+    unittest.main()
