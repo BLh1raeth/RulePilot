@@ -397,3 +397,15 @@ class ReviewFixTests7(unittest.TestCase):
         rc, rep = self._diff('[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN-SUFFIX,example.com,DIRECT\nFINAL,PROXY\n',
                              '[Rule]\nDOMAIN-SUFFIX,example.com,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n')
         self.assertEqual(rc, 1)
+
+
+class ReviewFixTests8(unittest.TestCase):
+    _diff = ReviewFixTests5._diff
+
+    def test_exact_domain_and_nonmatching_keyword_reorder_is_neutral(self):
+        rc, _ = self._diff('[Rule]\nDOMAIN,service.example,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n',
+                           '[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 0)
+        rc, _ = self._diff('[Rule]\nDOMAIN,ads.example,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n',
+                           '[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN,ads.example,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
