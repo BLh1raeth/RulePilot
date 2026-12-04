@@ -11,9 +11,7 @@ Intelligent Shadowrocket Rule Management
 - 默认不启用 HTTPS 解密，不收集访问日志或节点凭据。
 
 ## 当前状态
-实验分支 `exp/v3.2.8-audit`（V3.2.8-exp）待审核，审计报告见 `docs/audit/v3.2.8.md`；手机订阅的 main 仍为 V3.2.7。
-
-已发布 V3.2.7 公开测试版（尚非稳定版）。修复 24 条被宽后缀提前命中而失效的广告/遥测 REJECT 规则，并删除 3 条 host bits 非法且与上一行重复的 IP-CIDR；保留 V3.2.6 国内资源直连候选及现有广告拦截。实际业务效果待真机复测。
+已发布 V3.2.8 公开测试版（尚非稳定版）。在 V3.2.7 基础上：拦截 an.facebook.com 与四个 zijieapi 广告主机；删除过宽的 gvt2.com REJECT；放行陆金所官网、数美 fengkongcloud.com 与易车 yccdn.com；删除 64 条可证明无效的本地重复规则。DNS、IPv6、MITM 未改。审计报告见 `docs/audit/v3.2.8.md`。实际业务效果待真机复测。
 
 ```
 https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf

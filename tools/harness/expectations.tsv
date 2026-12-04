@@ -130,5 +130,17 @@ api5-normal.zijieapi.com	DIRECT	warn	non-ad zijieapi host must stay DIRECT (no s
 redirector.gvt2.com	PROXY	fail	broad gvt2.com REJECT removed
 beacons.gvt2.com	REJECT	fail	kept telemetry block
 beacons.gcp.gvt2.com	REJECT	fail	kept telemetry block
-www.lufax.com	DIRECT	warn	PROPOSAL pending review
 github-avatars.oss-cn-hongkong.aliyuncs.com	DIRECT	warn	legacy bucket, NoSuchBucket; no PROXY override
+lufax.com	DIRECT	fail	accepted Lufax official-site override
+www.lufax.com	DIRECT	fail	accepted Lufax official-site override
+fengkongcloud.com	DIRECT	fail	Shumei SDK; user chose compatibility
+www.fengkongcloud.com	DIRECT	fail	Shumei SDK suffix override
+fp.fengkongcloud.com	DIRECT	fail	Shumei device-fingerprint host pattern
+api.fengkongcloud.com	DIRECT	fail	Shumei API host pattern
+captcha.fengkongcloud.com	DIRECT	fail	Shumei captcha host pattern
+yccdn.com	DIRECT	fail	Yiche CDN; user asked to unblock
+www.yccdn.com	DIRECT	fail	Yiche CDN suffix override
+img.yccdn.com	DIRECT	fail	Yiche image CDN host pattern
+beacons2.gvt2.com	PROXY	fail	user chose not to block; left on PROXY via YouTube/Google set
+beacons3.gvt2.com	PROXY	fail	user chose not to block; left on PROXY via YouTube/Google set
+log.zijieapi.com	DIRECT	fail	user left telemetry host unblocked

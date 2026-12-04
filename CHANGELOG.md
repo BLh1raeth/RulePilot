@@ -1,12 +1,12 @@
 # Changelog
 
-## V3.2.8-exp — 2026-12-04 (experimental branch `exp/v3.2.8-audit`, not merged)
+## V3.2.8 preview — 2026-12-04
 - Add exact `DOMAIN,an.facebook.com,REJECT` (Meta Audience Network). Keep `ads.facebook.com` on PROXY: it redirects to Meta for Business, not pure ad serving.
-- Add exact REJECT for `ads3-normal`, `ads3-normal-hl`, `ads5-normal`, `ads5-normal-hl` `.zijieapi.com` (v2fly fqnovel `@ads`), previously DIRECT via China-v2fly. `zijieapi.com` itself is unchanged.
-- Remove broad `DOMAIN-SUFFIX,gvt2.com,REJECT`; keep `beacons.gvt2.com` and `beacons.gcp.gvt2.com` REJECT. `beacons2`/`beacons3.gvt2.com` now PROXY, pending review.
-- PROPOSAL pending review: exact DIRECT for `lufax.com` and `www.lufax.com`, which AdvertisingLite caught.
-- Remove 64 local rules (24 exact duplicates, 40 covered by an earlier same-policy local rule). Over 174,061 synthetic hosts with remote sets expanded, removal changed no first-match result.
-- No change to DNS, IPv6, MITM, Steam, aliyuncs, remote dependencies or update URL. Rules+refs 55,848 → 55,790. Audit: `docs/audit/v3.2.8.md`. Static simulation only; client retest pending.
+- Add exact REJECT for `ads3-normal`, `ads3-normal-hl`, `ads5-normal`, `ads5-normal-hl` `.zijieapi.com` (v2fly fqnovel `@ads`), previously DIRECT via China-v2fly. `zijieapi.com` itself is unchanged. Leave `log.zijieapi.com` DIRECT.
+- Remove broad `DOMAIN-SUFFIX,gvt2.com,REJECT`; keep `beacons.gvt2.com` and `beacons.gcp.gvt2.com` REJECT. Leave `beacons2.gvt2.com` and `beacons3.gvt2.com` on PROXY (user chose not to block).
+- Accept exact DIRECT for `lufax.com` and `www.lufax.com`. Add `DOMAIN-SUFFIX,fengkongcloud.com,DIRECT` (Shumei SDK; compatibility) and `DOMAIN-SUFFIX,yccdn.com,DIRECT` (Yiche CDN; user asked to unblock) ahead of AdvertisingLite. No local lines had been blocking either suffix.
+- Remove 64 local rules (24 exact duplicates, 40 covered by an earlier same-policy local rule). Over 174,061 synthetic hosts, removal changed no first-match result. Decision-round replay over 174,092 hosts changed only the intended fengkongcloud and yccdn hosts.
+- No change to DNS, IPv6, MITM, Steam, aliyuncs, remote dependencies or update URL (still points at main). Rules+refs 55,848 → 55,792. Audit: `docs/audit/v3.2.8.md`. Static simulation only; client retest pending.
 
 ## Tooling — 2026-12-04
 - Add `tools/harness`, an offline first-match simulator and static checker for the Shadowrocket configuration (remote-set expansion, CIDR host-bit checks, duplicate and shadowing detection, representative domain expectations). Cache is gitignored. Does not replace client, DNS-leak or compile tests.
