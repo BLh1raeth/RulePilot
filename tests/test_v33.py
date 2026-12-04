@@ -230,6 +230,54 @@ def rules_of_text(text):
     return [Rule(i, it['kind'], it['value'], it['policy'], 'L%d' % it['line'], it['line'])
             for i, it in enumerate(items)]
 
+class ExceptionsTests(unittest.TestCase):
+    HEAD = '\t'.join(__import__('build_generators').EXC_COLS)
+
+    def _load(self, body):
+        import build_generators as G
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'exc.tsv'
+            p.write_text(self.HEAD + '\n' + body, encoding='utf-8')
+            return G.load_exceptions(p)
+
+    def test_valid_rows_and_render_roundtrip(self):
+        import build_generators as G
+        rows = G.load_exceptions()
+        self.assertTrue(any(r['kind'] == 'MODULE' for r in rows))
+        # every rule row carries purpose/evidence/added (validated by the loader)
+        self.assertTrue(all(r['evidence'] for r in rows if r['kind'] in G.RULE_KINDS))
+        txt = G.gen_exceptions('00')
+        self.assertTrue(txt.startswith('# 00 ') and txt.endswith('\n\n'))
+        self.assertTrue(G.gen_exceptions('01a').startswith('# Apple Account'))
+
+    def test_rejects_duplicates_and_missing_metadata(self):
+        row = '99\tDOMAIN\ta.example\tDIRECT\t\tfail\tp\t\tcommit x\tV0\n'
+        with self.assertRaises(SystemExit):
+            self._load(row + row)
+        with self.assertRaises(SystemExit):
+            self._load('99\tDOMAIN\ta.example\tDIRECT\t\tfail\tp\t\t\tV0\n')
+        with self.assertRaises(SystemExit):
+            self._load('99\tDOMAIN\ta.example\tALLOW\t\tfail\tp\t\tcommit x\tV0\n')
+        self.assertEqual(len(self._load(row)), 1)
+
+    def test_expectations_generated_from_exceptions(self):
+        exp = (ROOT / 'tools' / 'harness' / 'expectations.tsv').read_text()
+        self.assertIn('generated from src/exceptions.tsv', exp)
+        self.assertIn('account.apple.com\tDIRECT\tfail', exp)
+
+
+class OrderTests(unittest.TestCase):
+    def test_constraints_hold_for_all_targets(self):
+        for t in build.load_targets().values():
+            if t.get('kind', 'config') == 'config':
+                build.check_order(t)
+
+    def test_violation_detected(self):
+        t = {'output': 'x', 'parts': ['rules/11-a.list', 'rules/09-b.list']}
+        with self.assertRaises(SystemExit):
+            build.check_order(t, [['09', '11', 'steam']])
+        self.assertEqual(build.module_ids('gen:exceptions:01+01a'), ['01', '01a'])
+
 
 class ReviewFixTests3(unittest.TestCase):
     """Third Codex round on PR #1."""
@@ -384,6 +432,12 @@ class ReviewFixTests6(unittest.TestCase):
         self.assertEqual(RP.time_bucket('2025-12-04 10:00:00', 'day'), '2025-12-04')
 
 
+class ExpectationSeverityTests(unittest.TestCase):
+    def test_stricter_level_wins_in_generated_expectations(self):
+        exp = (ROOT / 'tools' / 'harness' / 'expectations.tsv').read_text()
+        row = [l for l in exp.splitlines() if l.startswith('mzstatic.com\t')][0].split('\t')
+        self.assertEqual(row[2], 'fail')
+
 class ReviewFixTests7(unittest.TestCase):
     _diff = ReviewFixTests5._diff
 
@@ -398,6 +452,23 @@ class ReviewFixTests7(unittest.TestCase):
                              '[Rule]\nDOMAIN-SUFFIX,example.com,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n')
         self.assertEqual(rc, 1)
 
+
+class ExpectationMergeTests(unittest.TestCase):
+    def test_generated_rows_with_conflicting_levels_merge_to_fail(self):
+        import build_generators as G
+        rows = [('DOMAIN-SUFFIX', 'warn'), ('DOMAIN', 'fail')]
+        body = ''.join('99\t%s\texample.com\tDIRECT\t\t%s\tp\t\tcommit x\tV0\n' % (k, l) for k, l in rows)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'exc.tsv'
+            p.write_text('\t'.join(G.EXC_COLS) + '\n99\tMODULE\t99 test\t\t\t\tp\t\t\t\n' + body)
+            real = G.load_exceptions
+            G.load_exceptions = lambda path=None: real(p)
+            try:
+                text = G.gen_expectations('')
+            finally:
+                G.load_exceptions = real
+        lines = [l.split('\t') for l in text.splitlines() if l.startswith('example.com\t')]
+        self.assertEqual([(l[1], l[2]) for l in lines], [('DIRECT', 'fail')])
 
 class ReviewFixTests8(unittest.TestCase):
     _diff = ReviewFixTests5._diff
