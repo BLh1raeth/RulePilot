@@ -9,7 +9,7 @@ EXTRA = ('gvt2.com', 'redirector.gvt2.com', 'beacons.gvt2.com', 'beacons2.gvt2.c
 def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
     """Every domain value in the expanded rules, a probe subdomain per suffix, a host
     per keyword, plus expectations and extra hosts."""
-    c, nets = set(), []
+    c, nets, kws = set(), [], set()
     # an unmasked probe label per suffix: never equal to any exact DOMAIN value in any config
     exact = {r.value.lower().strip('.') for rules in rule_lists for r in rules if r.kind == 'DOMAIN'}
     for rules in rule_lists:
@@ -20,6 +20,7 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
                     continue
                 if r.kind == 'DOMAIN-KEYWORD':
                     c.add('x' + v + 'x.example')
+                    kws.add(v)
                     continue
                 c.add(v)
                 if r.kind == 'DOMAIN-SUFFIX':
@@ -34,6 +35,12 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
                     nets.append(net)
             elif r.kind == 'GEOIP':
                 c.add('@geo:' + r.value.upper())
+    # shared match region of two keywords: a host containing both, in both orders
+    if len(kws) <= 400:
+        for a in kws:
+            for b in kws:
+                if a != b and a not in b and b not in a:
+                    c.add('x%s%sx.example' % (a, b))
     ipp = ip_partition_probes(nets)
     c.update(ipp)
     # combined contexts: every IP probe also evaluated as being in each GEOIP country, so a
@@ -174,10 +181,12 @@ def precedence_diff(old_rules, new_rules, approved_rules=(), max_report=50):
         dom, ipc = {}, {}
         for r in rules:
             k = (r.kind, r.value.lower().strip('.'), r.policy)
-            if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'):
+            if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX'):
                 dom.setdefault(k, r.order)
             elif r.kind in ('IP-CIDR', 'IP-CIDR6', 'GEOIP'):
                 ipc.setdefault(k, r.order)
+            if r.kind == 'DOMAIN-KEYWORD':
+                ipc.setdefault(k, r.order)  # keywords overlap suffix/exact regions beyond the probes
         return dom, ipc
     do, io = index(old_rules)
     dn, inn = index(new_rules)

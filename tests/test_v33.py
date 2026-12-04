@@ -382,3 +382,18 @@ class ReviewFixTests6(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(RP.time_bucket('2025-12-04T23:30:00-02:00', 'day'), '2025-12-05')
         self.assertEqual(RP.time_bucket('2025-12-04 10:00:00', 'day'), '2025-12-04')
+
+
+class ReviewFixTests7(unittest.TestCase):
+    _diff = ReviewFixTests5._diff
+
+    def test_overlapping_keywords_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN-KEYWORD,alpha,DIRECT\nDOMAIN-KEYWORD,beta,PROXY\nFINAL,REJECT\n',
+                             '[Rule]\nDOMAIN-KEYWORD,beta,PROXY\nDOMAIN-KEYWORD,alpha,DIRECT\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+        self.assertTrue(any('alphabeta' in c['host'] or 'betaalpha' in c['host'] for c in rep['details']))
+
+    def test_keyword_vs_suffix_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN-SUFFIX,example.com,DIRECT\nFINAL,PROXY\n',
+                             '[Rule]\nDOMAIN-SUFFIX,example.com,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
