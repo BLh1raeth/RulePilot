@@ -1,22 +1,23 @@
-"""Regenerate rulesets/<name>.list from a pinned upstream blob plus the reviewed delta.
+"""Refresh the extracted upstream input of a reviewed ruleset (the only networked step).
 
-    python3 scripts/update_ads_ruleset.py                      # fetch pinned blob, write output
-    python3 scripts/update_ads_ruleset.py --check              # fail if output would change
-    python3 scripts/update_ads_ruleset.py --upstream FILE      # use a local copy (sha verified)
+    python3 scripts/update_ads_ruleset.py --check            # verify src/rulesets/ads/upstream.list
+                                                              # against the pinned blob (exit 2 if
+                                                              # the blob cannot be fetched)
+    python3 scripts/update_ads_ruleset.py                    # re-extract from the pinned blob
     python3 scripts/update_ads_ruleset.py --upstream FILE --bump   # re-pin to FILE's blob SHA
 
-The upstream file is never committed. Its blob SHA is verified before use.
-See docs/maintenance.md, "Ad ruleset" for the bump / review / rollback procedure.
+After any change run `python3 scripts/build.py`, which generates rulesets/ads.list offline
+from src/rulesets/ads/{upstream.json, upstream.list, delta.tsv}. The raw upstream file is
+never committed; its blob SHA is verified before use. See docs/maintenance.md, section 4a.
 """
 from pathlib import Path
-import argparse, hashlib, json, os, re, sys, urllib.request
+import argparse, json, os, sys, urllib.request
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ruleset_lib as RL  # noqa: E402
+from ruleset_lib import blob_sha, extract, apply_delta, load_delta, DELTA_COLS  # noqa: E402,F401  (tests)
 
 ROOT = Path(__file__).resolve().parent.parent
-DELTA_COLS = ('op', 'rule', 'after', 'reason', 'ref', 'comment')
-
-
-def blob_sha(data):
-    return hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
 
 
 def fetch_blob(repo, sha):
@@ -29,106 +30,21 @@ def fetch_blob(repo, sha):
         return r.read()
 
 
-def extract(text, policy):
-    out, seen = [], set()
-    for ln in text.splitlines():
-        s = ln.split('#', 1)[0].strip()
-        p = [x.strip() for x in s.split(',')]
-        if len(p) >= 3 and p[0].upper() == 'DOMAIN-SUFFIX' and p[2].upper() == policy:
-            r = 'DOMAIN-SUFFIX,' + p[1].lower()
-            if r not in seen:
-                seen.add(r)
-                out.append(r)
-    return out
-
-
-def build_time(text):
-    m = re.search(r'^# build time: (.+)$', text, re.M)
-    return m.group(1).strip() if m else None
-
-
-def load_delta(path):
-    lines = path.read_text(encoding='utf-8').splitlines()
-    if tuple(lines[0].split('\t')) != DELTA_COLS:
-        raise SystemExit('%s header must be: %s' % (path, '\t'.join(DELTA_COLS)))
-    rows = []
-    for n, ln in enumerate(lines[1:], 2):
-        if not ln.strip():
-            continue
-        p = ln.split('\t')
-        if len(p) != len(DELTA_COLS):
-            raise SystemExit('%s:%d: expected %d columns' % (path, n, len(DELTA_COLS)))
-        r = dict(zip(DELTA_COLS, p), line=n)
-        if r['op'] not in ('add', 'remove') or not r['reason'] or not r['ref']:
-            raise SystemExit('%s:%d: op must be add/remove; reason and ref are required' % (path, n))
-        rows.append(r)
-    return rows
-
-
-def apply_delta(upstream, delta):
-    """Return the reviewed list of output lines (rules and comments) and stats.
-    Every remove must hit an upstream rule; every add must not already be present."""
-    have = set(upstream)
-    removes = {}
-    for r in delta:
-        if r['op'] == 'remove':
-            if r['rule'] not in have:
-                raise SystemExit('delta line %d: remove %s not in upstream (stale delta?)' % (r['line'], r['rule']))
-            removes[r['rule']] = r
-    adds_after, adds_end = {}, []
-    for r in delta:
-        if r['op'] != 'add':
-            continue
-        if r['rule'] in have and r['rule'] not in removes:
-            raise SystemExit('delta line %d: add %s already in upstream' % (r['line'], r['rule']))
-        if r['after']:
-            if r['after'] not in have or r['after'] in removes:
-                raise SystemExit('delta line %d: anchor %s missing' % (r['line'], r['after']))
-            adds_after.setdefault(r['after'], []).append(r)
-        else:
-            adds_end.append(r)
-    out = []
-
-    def emit_adds(rows):
-        for a in rows:
-            if a['comment']:
-                out.append('# ' + a['comment'])
-            out.append(a['rule'])
-    for u in upstream:
-        if u not in removes:
-            out.append(u)
-        emit_adds(adds_after.get(u, []))
-    emit_adds(adds_end)
-    rules = [x for x in out if not x.startswith('#')]
-    return out, dict(upstream=len(upstream), removed=len(removes),
-                     added=sum(r['op'] == 'add' for r in delta), entries=len(rules))
-
-
-def render(meta, body, stats):
-    up = meta['upstream']
-    head = [
-        '# RulePilot reviewed ruleset: %s (use with policy %s)' % (meta['name'], meta['policy']),
-        '# Derived from %s %s (by %s)' % (up['repo'], up['path'], up['authors']),
-        '# Upstream blob %s, %s' % (up['blob'], up['build_time']),
-        '# License: CC BY-SA 4.0 (%s). This derived list is distributed under the same license.' % up['license_url'],
-        '# Changes: %s; review delta %s: %d removed, %d added.' % (
-            meta['extract'], meta['delta'], stats['removed'], stats['added']),
-        '# Generated by scripts/update_ads_ruleset.py. Do not edit by hand.',
-        '# Entries: %d' % stats['entries'],
-    ]
-    return ('\n'.join(head + body) + '\n').encode('utf-8')
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--meta', default=str(ROOT / 'src/rulesets/ads/upstream.json'))
     ap.add_argument('--upstream', help='local copy of the upstream file')
-    ap.add_argument('--check', action='store_true')
+    ap.add_argument('--check', action='store_true', help='verify only; never writes')
     ap.add_argument('--bump', action='store_true', help='re-pin upstream.json to the given --upstream file')
     a = ap.parse_args(argv)
+    if a.check and a.bump:
+        ap.error('--check and --bump are mutually exclusive')
+    if a.bump and not a.upstream:
+        ap.error('--bump needs --upstream FILE')
     mp = Path(a.meta)
     meta = json.loads(mp.read_text(encoding='utf-8'))
     up = meta['upstream']
+    extract_path = mp.parent / 'upstream.list'
     try:
         data = Path(a.upstream).read_bytes() if a.upstream else fetch_blob(up['repo'], up['blob'])
     except Exception as e:  # upstream unavailable: exit 2 so CI can warn instead of fail
@@ -137,24 +53,26 @@ def main(argv=None):
     sha = blob_sha(data)
     text = data.decode('utf-8')
     if a.bump:
-        if not a.upstream:
-            raise SystemExit('--bump needs --upstream FILE')
-        up['blob'], up['build_time'] = sha, build_time(text) or up['build_time']
-        mp.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-        print('re-pinned to blob', sha)
+        new_meta = json.loads(json.dumps(meta))
+        new_meta['upstream']['blob'] = sha
+        new_meta['upstream']['build_time'] = RL.build_time(text) or up['build_time']
     elif sha != up['blob']:
         raise SystemExit('upstream blob %s does not match pin %s' % (sha, up['blob']))
-    body, stats = apply_delta(extract(text, meta['policy']), load_delta(ROOT / meta['delta']))
-    data = render(meta, body, stats)
-    out = ROOT / meta['output']
+    else:
+        new_meta = meta
+    rules = extract(text, new_meta['policy'])
+    apply_delta(rules, load_delta(ROOT / new_meta['delta']))  # validate before any write
+    out = RL.render_upstream_extract(new_meta, rules)
     if a.check:
-        same = out.exists() and out.read_bytes() == data
-        print('%s %s entries=%d sha256=%s' % ('OK' if same else 'DIFFERS', meta['output'], stats['entries'],
-                                              hashlib.sha256(data).hexdigest()))
+        same = extract_path.exists() and extract_path.read_bytes() == out
+        print('%s %s (blob %s, %d rules)' % ('OK' if same else 'DIFFERS', extract_path.relative_to(ROOT),
+                                            sha[:10], len(rules)))
         return 0 if same else 1
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(data)
-    print('wrote %s %s' % (meta['output'], stats))
+    extract_path.write_bytes(out)
+    if a.bump:
+        mp.write_text(json.dumps(new_meta, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+        print('re-pinned to blob', sha)
+    print('wrote %s (%d rules); now run python3 scripts/build.py' % (extract_path.relative_to(ROOT), len(rules)))
     return 0
 
 

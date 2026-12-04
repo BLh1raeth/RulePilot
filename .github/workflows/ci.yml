@@ -39,13 +39,13 @@ jobs:
           PY
       - name: Self-pinned remote sets match the working tree and are tagged
         run: python3 scripts/check_pins.py
-      - name: Ads ruleset reproducible from pinned upstream blob + review delta
+      - name: Ads ruleset input matches the pinned upstream blob
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set +e
           python3 scripts/update_ads_ruleset.py --check; rc=$?
-          if [ $rc -eq 2 ]; then echo "::warning::upstream blob unavailable; committed rulesets/ads.list is the reviewed copy"; exit 0; fi
+          if [ $rc -eq 2 ]; then echo "::warning::upstream blob unavailable; committed src/rulesets/ads/upstream.list is the reviewed input"; exit 0; fi
           exit $rc
       - name: Privacy guard (no logs, databases, keys or certificates)
         run: |

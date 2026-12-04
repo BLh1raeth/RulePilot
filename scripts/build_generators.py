@@ -1,5 +1,8 @@
 """Generators referenced from src/targets.json as "gen:<name>:<arg>"."""
-from build import SRC, generator
+import json
+
+from build import ROOT, SRC, generator
+import ruleset_lib as RL
 
 EXC_COLS = ('module', 'kind', 'value', 'policy', 'expect', 'level', 'purpose', 'rationale', 'evidence', 'added')
 RULE_KINDS = {'DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD', 'IP-CIDR', 'IP-CIDR6'}
@@ -115,3 +118,18 @@ def gen_expectations(_):
     if not hand.endswith('\n'):
         hand += '\n'
     return hand + '\n'.join(extra) + '\n'
+
+
+@generator('ruleset')
+def gen_ruleset(name):
+    """rulesets/<name>.list from src/rulesets/<name>/{upstream.json, upstream.list, delta.tsv}.
+    Offline: the extracted upstream input is committed; network access is only needed by
+    scripts/update_ads_ruleset.py when re-pinning."""
+    d = SRC / 'rulesets' / name
+    meta = json.loads((d / 'upstream.json').read_text(encoding='utf-8'))
+    blob, rules = RL.read_upstream_extract((d / 'upstream.list').read_text(encoding='utf-8'))
+    if blob != meta['upstream']['blob']:
+        raise SystemExit('src/rulesets/%s/upstream.list is for blob %s but upstream.json pins %s'
+                         % (name, blob, meta['upstream']['blob']))
+    body, stats = RL.apply_delta(rules, RL.load_delta(ROOT / meta['delta']))
+    return RL.render(meta, body, stats).decode('utf-8')

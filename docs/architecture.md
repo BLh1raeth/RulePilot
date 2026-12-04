@@ -8,7 +8,7 @@ Status: `preview/RulePilot.conf` is the stable channel. `canary/RulePilot.conf` 
 src/general/{preview,canary}.conf   [General] + "[Rule]" (DNS, IPv6, update-url)
 src/exceptions.tsv                  modules 00-06 + 01a: hand-written exceptions with evidence
 src/rules/NN-*.list                 other modules (07 legacy overseas, 08 ad snapshot / pinned ad set, 09 Steam CN, 10-18)
-src/rulesets/ads/                   upstream pin + review delta for rulesets/ads.list
+src/rulesets/ads/                   upstream pin, extracted upstream input, review delta -> rulesets/ads.list (built offline)
 src/expectations.tsv                hand-written regression expectations
 src/targets.json                    targets (parts in order) + proven order_constraints
 src/tail.conf                       [URL Rewrite] + [MITM] (disabled)

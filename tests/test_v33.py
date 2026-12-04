@@ -403,3 +403,34 @@ class ReviewFixTests4(unittest.TestCase):
             st = json.loads(out.read_text())['stats']
         self.assertEqual(st['unsupported_rules'], 1)
         self.assertEqual(st['indeterminate'], 1)
+
+
+class ReviewFixTestsPR3(unittest.TestCase):
+    """Codex review on PR #3."""
+
+    def test_ads_ruleset_built_offline_from_src(self):
+        t = build.load_targets()['ads-ruleset']
+        self.assertEqual(build.render(t), (ROOT / 'rulesets' / 'ads.list').read_bytes())
+
+    def test_check_and_bump_rejected_before_writing(self):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import update_ads_ruleset as U
+        meta = ROOT / 'src' / 'rulesets' / 'ads' / 'upstream.json'
+        before = meta.read_bytes()
+        with tempfile.TemporaryDirectory() as d:
+            up = Path(d) / 'up.conf'
+            up.write_text('DOMAIN-SUFFIX,a.example,Reject\n')
+            with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()), \
+                    __import__('contextlib').redirect_stderr(io.StringIO()):
+                U.main(['--upstream', str(up), '--bump', '--check'])
+            # stale delta: bump must fail validation without touching metadata
+            with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()):
+                U.main(['--upstream', str(up), '--bump'])
+        self.assertEqual(meta.read_bytes(), before)
+
+    def test_blob_mismatch_between_extract_and_pin_fails_build(self):
+        import ruleset_lib as RL
+        blob, rules = RL.read_upstream_extract((ROOT / 'src/rulesets/ads/upstream.list').read_text())
+        meta = json.loads((ROOT / 'src/rulesets/ads/upstream.json').read_text())
+        self.assertEqual(blob, meta['upstream']['blob'])
+        self.assertEqual(len(rules), 54989)

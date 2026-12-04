@@ -59,6 +59,13 @@
         "rules/18-final.list",
         "tail.conf"
       ]
+    },
+    "ads-ruleset": {
+      "output": "rulesets/ads.list",
+      "kind": "data",
+      "parts": [
+        "gen:ruleset:ads"
+      ]
     }
   },
   "order_constraints": [
