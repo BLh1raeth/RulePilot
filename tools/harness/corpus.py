@@ -26,7 +26,7 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
                 net, _ = parse_net(r.value)
                 if net is not None:
                     c.add('@' + str(net.network_address))
-                    if net.num_addresses > 2:
+                    if net.num_addresses > 1:
                         c.add('@' + str(net.broadcast_address))
             elif r.kind == 'GEOIP':
                 c.add('@geo:' + r.value.upper())

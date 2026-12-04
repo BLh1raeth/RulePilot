@@ -130,3 +130,69 @@ class ReplayTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReviewFixTests(unittest.TestCase):
+    """Regression tests for the Codex review findings on PR #1."""
+
+    def test_two_address_networks_probe_both(self):
+        rules = rules_of_text('[Rule]\nIP-CIDR,192.0.2.0/32,DIRECT,no-resolve\nIP-CIDR,192.0.2.0/31,DIRECT,no-resolve\nFINAL,PROXY\n')
+        new = rules_of_text('[Rule]\nIP-CIDR,192.0.2.0/32,DIRECT,no-resolve\nFINAL,PROXY\n')
+        hosts = K.corpus_from([rules, new])
+        self.assertIn('@192.0.2.1', hosts)
+        self.assertEqual([c['host'] for c in K.policy_diff(rules, new, hosts)], ['@192.0.2.1'])
+
+    def test_replay_pending_geoip_is_indeterminate(self):
+        eng = Engine(rules_of_text('[Rule]\nDOMAIN-SUFFIX,example.com,PROXY\nGEOIP,CN,DIRECT\nFINAL,PROXY\n'))
+        rows = [dict(host='domestic.example', ip=None, observed='DIRECT', count=1, mode='rule'),
+                dict(host='www.example.com', ip=None, observed='PROXY', count=1, mode='rule')]
+        _, stats = RP.replay(eng, rows)
+        self.assertEqual(stats, {'indeterminate': 1, 'match': 1})
+
+    def test_sqlite_path_with_uri_delimiters(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'synthetic#1?.db'
+            con = sqlite3.connect(str(p))
+            con.execute('CREATE TABLE logging(url,ua,result,type,created)')
+            con.execute("INSERT INTO logging VALUES('a.example.com','ua','FINAL,PROXY','PROXY','1')")
+            con.commit()
+            con.close()
+            rows = list(RP.read_sqlite(p))
+            self.assertEqual(rows[0]['host'], 'a.example.com')
+            self.assertEqual(sorted(x.name for x in Path(d).iterdir()), ['synthetic#1?.db'])
+
+    def test_map_url_is_relative_to_invocation_dir(self):
+        got = cli.map_url('https://x.test/rules/a.list', [('https://x.test/', '.')])
+        self.assertEqual(got, str(Path('.').resolve() / 'rules' / 'a.list'))
+
+    def test_diff_fetches_each_remote_once(self):
+        from unittest import mock
+        calls = []
+
+        def fake(url, *a, **k):
+            calls.append(url)
+            body = 'DOMAIN-SUFFIX,v%d.example\n' % len(calls)  # changes on every fetch
+            return dict(url=url, status=200, body=body, error=None, from_cache=False, bytes=len(body))
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d) / 'a.conf'
+            c.write_text('[Rule]\nRULE-SET,https://x.test/list.list,REJECT\nFINAL,PROXY\n')
+            f = io.StringIO()
+            with mock.patch('tools.harness.remote.fetch', side_effect=fake), redirect_stdout(f):
+                rc = cli.main(['diff', str(c), str(c), '--expect', '/nonexistent', '--cache', d])
+        self.assertEqual(rc, 0)
+        self.assertEqual(calls, ['https://x.test/list.list'])
+
+    def test_freeze_rejects_unusable_remote(self):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import freeze_baseline as FB
+        self.assertEqual(FB.validate_remote(200, [], []), 'no usable entries')
+        self.assertIn('unparseable', FB.validate_remote(200, [1], ['x', 'y']))
+        self.assertEqual(FB.validate_remote(404, [1], []), 'HTTP 404')
+        self.assertIsNone(FB.validate_remote(200, [1] * 100, []))
+
+
+def rules_of_text(text):
+    items, errs = parse_conf(text)
+    assert not errs, errs
+    return [Rule(i, it['kind'], it['value'], it['policy'], 'L%d' % it['line'], it['line'])
+            for i, it in enumerate(items)]

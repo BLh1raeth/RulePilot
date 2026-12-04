@@ -8,8 +8,13 @@ Accepted inputs (detected by extension / content):
 
 Only host names are read; URLs are reduced to host, nothing is uploaded or written
 unless --json is given. Never commit real logs (see AGENTS.md).
+
+Status per host: match / mismatch (conclusive), indeterminate (an IP-CIDR or GEOIP rule
+precedes the simulated decision and the log has no IP/country, e.g. GEOIP,CN before
+FINAL), no-observation, excluded-global (ROUTING global mode).
 """
 import csv, sqlite3
+from pathlib import Path
 from collections import Counter
 from urllib.parse import urlsplit
 
@@ -26,7 +31,7 @@ def host_of(s):
 
 
 def read_sqlite(path):
-    con = sqlite3.connect('file:%s?mode=ro' % path, uri=True)
+    con = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)
     try:
         for url, result, typ in con.execute('SELECT url, result, type FROM logging'):
             mode = 'global' if str(result or '').upper().startswith('ROUTING') else 'rule'
@@ -69,6 +74,10 @@ def replay(engine, rows):
             status = 'excluded-global'
         elif obs not in POL:
             status = 'no-observation'
+        elif m['pending']:
+            # an unresolved IP/GEOIP rule precedes the decision: the client may have
+            # matched it after DNS, so neither a match nor a mismatch is conclusive
+            status = 'indeterminate'
         elif obs == pred:
             status = 'match'
         else:

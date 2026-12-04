@@ -51,6 +51,17 @@ def fetch(url):
         return r.status, r.headers.get('ETag'), r.headers.get('Last-Modified'), raw
 
 
+def validate_remote(status, ents, bad, max_bad_ratio=0.02):
+    """Return a reason string when a fetched remote set is unusable, else None."""
+    if status != 200:
+        return 'HTTP %s' % status
+    if not ents:
+        return 'no usable entries'
+    if len(bad) > max_bad_ratio * (len(ents) + len(bad)):
+        return '%d/%d unparseable lines' % (len(bad), len(ents) + len(bad))
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('name')
@@ -59,9 +70,9 @@ def main(argv=None):
     conf = ROOT / a.conf
     data = conf.read_bytes()
     out = ROOT / 'baseline' / a.name
-    out.mkdir(parents=True, exist_ok=True)
-    (out / 'RulePilot.conf').write_bytes(data)
     items, errs = parse_conf(data.decode('utf-8'))
+    if errs:
+        raise SystemExit('refusing to freeze: config syntax errors %r' % errs[:3])
     try:
         rev = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     except Exception:
@@ -73,6 +84,9 @@ def main(argv=None):
         url = it['value']
         st, etag, lm, raw = fetch(url)
         ents, bad = parse_remote(raw.decode('utf-8', 'replace'), it['kind'])
+        problem = validate_remote(st, ents, bad)
+        if problem:
+            raise SystemExit('refusing to freeze: %s -> %s' % (url, problem))
         remotes.append(dict(line=it['line'], type=it['kind'], policy=it['policy'], url=url,
                             options=list(it['opts']), http_status=st, etag=etag, last_modified=lm,
                             sha256=hashlib.sha256(raw).hexdigest(), bytes=len(raw),
@@ -85,6 +99,9 @@ def main(argv=None):
         file=dict(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data),
                   lines=data.count(b'\n'), local_rules=len(rules), remote_refs=len(remotes)),
         remote_sets=remotes)
+    # write only after every remote set validated
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'RulePilot.conf').write_bytes(data)
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(json.dumps(manifest['file']), len(remotes), 'remote sets')
 

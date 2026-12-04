@@ -16,13 +16,17 @@ UNSUPPORTED = ('USER-AGENT', 'URL-REGEX', 'PROCESS-NAME', 'DST-PORT', 'SRC-IP-CI
 
 
 def map_url(url, url_map):
+    """Map a remote URL to a local file. Mapping directories are resolved against the
+    invocation directory (not the config's directory), so both sides of a diff agree."""
     for prefix, local in url_map or ():
         if url.startswith(prefix):
-            return os.path.join(local, url[len(prefix):])
+            return os.path.join(os.path.abspath(local), url[len(prefix):])
     return url
 
 
-def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=None):
+def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=None, memo=None):
+    """memo: optional dict shared across calls so every URL is fetched once per run
+    (a diff then compares both configs against identical remote snapshots)."""
     with open(conf_path, encoding='utf-8') as fh:
         text = fh.read()
     items, errs = parse_conf(text)
@@ -35,7 +39,13 @@ def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=Non
         k = it['kind']
         if k in ('RULE-SET', 'DOMAIN-SET'):
             url = it['value']
-            res = R.fetch(map_url(url, url_map), cache, offline, max_age, conf_dir=conf_dir)
+            src = map_url(url, url_map)
+            if memo is not None and src in memo:
+                res = memo[src]
+            else:
+                res = R.fetch(src, cache, offline, max_age, conf_dir=conf_dir)
+                if memo is not None:
+                    memo[src] = res
             ents, bad = parse_remote(res['body'], k) if res['body'] else ([], [])
             kinds = Counter(e[0] for e in ents)
             info = dict(
@@ -218,9 +228,9 @@ def main(argv=None):
     return 1 if cnt['fail'] else 0
 
 
-def _load(path, a, url_map):
+def _load(path, a, url_map, memo=None):
     findings, rinfo = [], []
-    _, rules = build(path, a.cache, a.offline, a.max_age, findings, rinfo, url_map)
+    _, rules = build(path, a.cache, a.offline, a.max_age, findings, rinfo, url_map, memo)
     bad = [f for f in findings if f['code'].startswith('remote-unavailable') or f['code'] == 'remote-empty']
     if bad:
         raise SystemExit('cannot evaluate %s: %s' % (path, '; '.join(f['msg'] for f in bad)))
@@ -228,8 +238,9 @@ def _load(path, a, url_map):
 
 
 def cmd_diff(a, url_map):
-    old, oi = _load(a.old, a, url_map)
-    new, ni = _load(a.new, a, url_map)
+    memo = {}  # one snapshot of every remote set for both sides
+    old, oi = _load(a.old, a, url_map, memo)
+    new, ni = _load(a.new, a, url_map, memo)
     exp = [e['host'] for e in load_expect(a.expect)] if os.path.exists(a.expect) else []
     hosts = K.corpus_from([old, new], exp)
     ch = K.policy_diff(old, new, hosts, K.load_approved(a.approved))
