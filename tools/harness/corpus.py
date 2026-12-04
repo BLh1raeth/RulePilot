@@ -218,6 +218,8 @@ def precedence_diff(old_rules, new_rules, approved_rules=(), max_report=50):
         for dk, po, pn in common_d:
             if dk[2] == ik[2]:
                 continue
+            if ik[0] == 'DOMAIN-KEYWORD' and dk[0] == 'DOMAIN' and ik[1] not in dk[1]:
+                continue  # an exact host that lacks the keyword cannot overlap it
             if (po < ipo) != (pn < ipn) and deciding(dk):
                 n += 1
                 if n == 1:

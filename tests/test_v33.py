@@ -546,3 +546,14 @@ class ExpectationMergeTests(unittest.TestCase):
                 G.load_exceptions = real
         lines = [l.split('\t') for l in text.splitlines() if l.startswith('example.com\t')]
         self.assertEqual([(l[1], l[2]) for l in lines], [('DIRECT', 'fail')])
+
+class ReviewFixTests8(unittest.TestCase):
+    _diff = ReviewFixTests5._diff
+
+    def test_exact_domain_and_nonmatching_keyword_reorder_is_neutral(self):
+        rc, _ = self._diff('[Rule]\nDOMAIN,service.example,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n',
+                           '[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 0)
+        rc, _ = self._diff('[Rule]\nDOMAIN,ads.example,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n',
+                           '[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN,ads.example,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
