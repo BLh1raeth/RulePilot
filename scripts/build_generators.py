@@ -104,29 +104,30 @@ def gen_expectations(_):
     hand = (SRC / 'expectations.tsv').read_text(encoding='utf-8')
     if not hand.endswith('\n'):
         hand += '\n'
-    have, lines = {}, hand.split('\n')
-    for i, ln in enumerate(lines):
+    # one mutable record per output line; generated rows are appended after the hand-written ones
+    out, have = [], {}
+    for ln in hand.split('\n')[:-1]:
+        rec = dict(text=ln, cols=None)
         if ln.strip() and not ln.startswith('#'):
             p = ln.split('\t')
-            have[p[0].lower()] = (i, p[1].upper(), p[2].lower() if len(p) > 2 else 'fail')
-    extra = ['# --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---']
+            p += [''] * (3 - len(p))
+            rec['cols'] = p
+            have[p[0].lower()] = rec
+        out.append(rec)
+    out.append(dict(text='# --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---', cols=None))
     for host, pol, lvl, note in exception_expectations():
-        if host in have:
-            i, hpol, hlvl = have[host]
-            if hpol != pol:
-                raise SystemExit('expectation conflict for %s: src/expectations.tsv says %s, exceptions.tsv says %s'
-                                 % (host, hpol, pol))
-            if hlvl != lvl and 'fail' in (hlvl, lvl) and hlvl != 'fail':
-                # stricter level wins: a handwritten warn cannot weaken an exception's fail
-                cols = lines[i].split('\t')
-                cols += [''] * (3 - len(cols))
-                cols[2] = 'fail'
-                lines[i] = '\t'.join(cols)
-                have[host] = (i, hpol, 'fail')
+        rec = have.get(host)
+        if rec is not None:
+            if rec['cols'][1].upper() != pol:
+                raise SystemExit('expectation conflict for %s: expectations say %s, exceptions.tsv says %s'
+                                 % (host, rec['cols'][1].upper(), pol))
+            if lvl == 'fail':  # stricter level wins; a warn can never weaken a fail
+                rec['cols'][2] = 'fail'
             continue
-        have[host] = (len(lines), pol, lvl)
-        extra.append('\t'.join((host, pol, lvl, note)))
-    return '\n'.join(lines) + '\n'.join(extra) + '\n'
+        rec = dict(text=None, cols=[host, pol, lvl, note])
+        have[host] = rec
+        out.append(rec)
+    return ''.join(('\t'.join(r['cols']) if r['cols'] else r['text']) + '\n' for r in out)
 
 
 @generator('ruleset')
