@@ -590,3 +590,34 @@ class ReviewFixTests9(unittest.TestCase):
                          ['!precedence:ip-cidr,192.0.2.0/24|domain,b.example'])
         rc, _ = self._diff(old, new, one + one.replace('a.example', 'b.example'))
         self.assertEqual(rc, 0)
+
+
+class ReviewFixTests10(unittest.TestCase):
+    """Ninth Codex round on PR #1: keyword vs IP/GEOIP, and suffixes whose apex is masked."""
+    _diff = ReviewFixTests5._diff
+
+    def test_keyword_ip_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN-KEYWORD,service,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,REJECT\n',
+                             '[Rule]\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nDOMAIN-KEYWORD,service,DIRECT\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+        self.assertIn('!precedence:ip-cidr,192.0.2.0/24|domain-keyword,service',
+                      [c['host'] for c in rep['details']])
+
+    def test_keyword_geoip_reorder_detected(self):
+        rc, _ = self._diff('[Rule]\nDOMAIN-KEYWORD,service,DIRECT\nGEOIP,US,PROXY\nFINAL,REJECT\n',
+                           '[Rule]\nGEOIP,US,PROXY\nDOMAIN-KEYWORD,service,DIRECT\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+
+    def test_suffix_with_masked_apex_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN,example.com,DIRECT\nDOMAIN-SUFFIX,example.com,DIRECT\n'
+                             'IP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,REJECT\n',
+                             '[Rule]\nDOMAIN,example.com,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\n'
+                             'DOMAIN-SUFFIX,example.com,DIRECT\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+        self.assertIn('!precedence:ip-cidr,192.0.2.0/24|domain-suffix,example.com',
+                      [c['host'] for c in rep['details']])
+
+    def test_keyword_pairs_not_double_reported(self):
+        rc, _ = self._diff('[Rule]\nDOMAIN-KEYWORD,alpha,DIRECT\nDOMAIN-KEYWORD,beta,DIRECT\nFINAL,PROXY\n',
+                           '[Rule]\nDOMAIN-KEYWORD,beta,DIRECT\nDOMAIN-KEYWORD,alpha,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 0)
