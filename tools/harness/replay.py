@@ -13,7 +13,7 @@ Status per host: match / mismatch (conclusive), indeterminate (an IP-CIDR or GEO
 precedes the simulated decision and the log has no IP/country, e.g. GEOIP,CN before
 FINAL), no-observation, excluded-global (ROUTING global mode).
 """
-import csv, datetime, sqlite3
+import csv, datetime, ipaddress, sqlite3
 from pathlib import Path
 from collections import Counter
 from urllib.parse import urlsplit
@@ -25,22 +25,38 @@ def host_of(s):
     s = (s or '').strip()
     if '://' in s:
         s = urlsplit(s).hostname or ''
+    elif s.startswith('[') and ']' in s:  # [IPv6]:port
+        s = s[1:s.index(']')]
     else:
         s = s.split('/', 1)[0].rsplit(':', 1)[0] if s.count(':') == 1 else s.split('/', 1)[0]
     return s.strip('[]').lower().rstrip('.')
 
 
-def read_sqlite(path):
+def ip_literal(h):
+    try:
+        return str(ipaddress.ip_address(h))
+    except ValueError:
+        return None
+
+
+def read_sqlite(path, info=None):
+    """Yield one record per *unique* (url, ua, result, type, created) row, like
+    scripts/audit.py. Raw / unique / duplicate counts go into `info` if given."""
     con = sqlite3.connect(Path(path).resolve().as_uri() + '?mode=ro', uri=True)
     try:
-        for url, result, typ, created in con.execute('SELECT url, result, type, created FROM logging'):
-            res = str(result or '')
-            mode = 'global' if res.upper().startswith('ROUTING') else 'rule'
-            node = res.partition(' # ')[2].strip() or None  # raw label; aliased in replay()
-            yield dict(host=host_of(url), ip=None, observed=str(typ or '').upper() or None, count=1,
-                       mode=mode, node=node, time=created)
+        raw = con.execute('SELECT url, ua, result, type, created FROM logging').fetchall()
     finally:
         con.close()
+    uniq = list(dict.fromkeys(raw))
+    if info is not None:
+        info.update(raw_rows=len(raw), unique_rows=len(uniq), duplicate_rows=len(raw) - len(uniq))
+    for url, _ua, result, typ, created in uniq:
+        res = str(result or '')
+        mode = 'global' if res.upper().startswith('ROUTING') else 'rule'
+        node = res.partition(' # ')[2].strip() or None  # raw label; aliased in replay()
+        h = host_of(url)
+        yield dict(host=h, ip=ip_literal(h), observed=str(typ or '').upper() or None, count=1,
+                   mode=mode, node=node, time=created)
 
 
 def time_bucket(v, granularity):
@@ -65,16 +81,17 @@ def read_table(path):
         dialect = csv.excel_tab if '\t' in sample.splitlines()[0] else csv.excel
         for row in csv.DictReader(fh, dialect=dialect):
             row = {k.strip().lower(): (v or '').strip() for k, v in row.items() if k}
-            yield dict(host=host_of(row.get('host') or row.get('url')), ip=row.get('ip') or None,
+            h = host_of(row.get('host') or row.get('url'))
+            yield dict(host=h, ip=row.get('ip') or ip_literal(h),
                        observed=(row.get('observed') or row.get('policy') or '').upper() or None,
                        count=int(row.get('count') or 1), mode=row.get('mode') or 'rule',
                        node=row.get('node') or None, time=row.get('time') or row.get('created') or None)
 
 
-def read_log(path):
+def read_log(path, info=None):
     p = str(path).lower()
     if p.endswith(('.db', '.sqlite', '.sqlite3')):
-        return read_sqlite(path)
+        return read_sqlite(path, info)
     return read_table(path)
 
 

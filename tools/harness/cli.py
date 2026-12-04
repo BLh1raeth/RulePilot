@@ -236,7 +236,9 @@ def main(argv=None):
 def _load(path, a, url_map, memo=None):
     findings, rinfo = [], []
     _, rules = build(path, a.cache, a.offline, a.max_age, findings, rinfo, url_map, memo)
-    bad = [f for f in findings if f['code'].startswith('remote-unavailable') or f['code'] == 'remote-empty']
+    # any fail-level syntax or remote finding (unavailable, empty, malformed beyond the
+    # threshold) makes the input incomplete: refuse to certify a diff or replay on it
+    bad = [f for f in findings if f['level'] == 'fail' and (f['code'] == 'syntax' or f['code'].startswith('remote-'))]
     if bad:
         raise SystemExit('cannot evaluate %s: %s' % (path, '; '.join(f['msg'] for f in bad)))
     return rules, rinfo
@@ -268,7 +270,9 @@ def cmd_diff(a, url_map):
 
 def cmd_replay(a, url_map):
     rules, _ = _load(a.conf, a, url_map)
-    out, stats = RP.replay(Engine(rules), RP.read_log(a.log), a.segment_time)
+    info = {}
+    out, stats = RP.replay(Engine(rules), RP.read_log(a.log, info), a.segment_time)
+    stats.update(info)
     rep = dict(conf=a.conf, stats=stats, rows=out)
     if a.json:
         with (sys.stdout if a.json == '-' else open(a.json, 'w', encoding='utf-8')) as fh:
