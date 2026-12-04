@@ -96,22 +96,31 @@ def exception_expectations():
 @generator('expectations')
 def gen_expectations(_):
     """Hand-written src/expectations.tsv followed by rows generated from exceptions.tsv.
-    A generated row that contradicts a hand-written one is a build error."""
+    A generated row that contradicts a hand-written policy is a build error; on a level
+    disagreement the stricter level (fail) wins."""
     hand = (SRC / 'expectations.tsv').read_text(encoding='utf-8')
-    have = {}
-    for ln in hand.splitlines():
+    if not hand.endswith('\n'):
+        hand += '\n'
+    have, lines = {}, hand.split('\n')
+    for i, ln in enumerate(lines):
         if ln.strip() and not ln.startswith('#'):
             p = ln.split('\t')
-            have[p[0].lower()] = p[1].upper()
+            have[p[0].lower()] = (i, p[1].upper(), p[2].lower() if len(p) > 2 else 'fail')
     extra = ['# --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---']
     for host, pol, lvl, note in exception_expectations():
         if host in have:
-            if have[host] != pol:
+            i, hpol, hlvl = have[host]
+            if hpol != pol:
                 raise SystemExit('expectation conflict for %s: src/expectations.tsv says %s, exceptions.tsv says %s'
-                                 % (host, have[host], pol))
+                                 % (host, hpol, pol))
+            if hlvl != lvl and 'fail' in (hlvl, lvl) and hlvl != 'fail':
+                # stricter level wins: a handwritten warn cannot weaken an exception's fail
+                cols = lines[i].split('\t')
+                cols += [''] * (3 - len(cols))
+                cols[2] = 'fail'
+                lines[i] = '\t'.join(cols)
+                have[host] = (i, hpol, 'fail')
             continue
-        have[host] = pol
+        have[host] = (len(lines), pol, lvl)
         extra.append('\t'.join((host, pol, lvl, note)))
-    if not hand.endswith('\n'):
-        hand += '\n'
-    return hand + '\n'.join(extra) + '\n'
+    return '\n'.join(lines) + '\n'.join(extra) + '\n'

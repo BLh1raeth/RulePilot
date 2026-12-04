@@ -430,3 +430,10 @@ class ReviewFixTests6(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertEqual(RP.time_bucket('2025-12-04T23:30:00-02:00', 'day'), '2025-12-05')
         self.assertEqual(RP.time_bucket('2025-12-04 10:00:00', 'day'), '2025-12-04')
+
+
+class ExpectationSeverityTests(unittest.TestCase):
+    def test_stricter_level_wins_in_generated_expectations(self):
+        exp = (ROOT / 'tools' / 'harness' / 'expectations.tsv').read_text()
+        row = [l for l in exp.splitlines() if l.startswith('mzstatic.com\t')][0].split('\t')
+        self.assertEqual(row[2], 'fail')
