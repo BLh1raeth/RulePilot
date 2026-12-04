@@ -1,0 +1,157 @@
+{
+  "description": "SHA pins for third-party remote RULE-SET / DOMAIN-SET URLs. Source of truth for the commit; scripts/bump_remote_pins.py rewrites the used_in files and must stay in sync.",
+  "pins": [
+    {
+      "id": "steamcn",
+      "kind": "RULE-SET",
+      "policy": "DIRECT",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/SteamCN/SteamCN.list",
+      "commit": "0fa60782abfe70f58da510e90d9086136cf0d855",
+      "commit_date": "2025-06-17T07:19:38Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "82c144434e9199c524d95caa8e3659c9f6f1de9fd23b223a58b5d3c821923936",
+      "bytes": 662,
+      "used_in": [
+        "src/rules/09-steam-cn.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "advertising-lite",
+      "kind": "DOMAIN-SET",
+      "policy": "REJECT",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/AdvertisingLite/AdvertisingLite_Domain.list",
+      "commit": "a75313d36b049b8aca5b26beffafb1b0ec8c564d",
+      "commit_date": "2025-12-21T16:23:05Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "e43ab7970cfa5bde9b222a18c0f5673dcced42e1bfada25f04254a514231ec34",
+      "bytes": 595771,
+      "used_in": [
+        "src/rules/10-ads-remote.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "github",
+      "kind": "RULE-SET",
+      "policy": "PROXY",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/GitHub/GitHub.list",
+      "commit": "0fa60782abfe70f58da510e90d9086136cf0d855",
+      "commit_date": "2025-06-17T07:19:38Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "ced8ab0ecda5775d04ec8ee6a57b282181108565331a6a1d85e9a26fee25d79b",
+      "bytes": 1117,
+      "used_in": [
+        "src/rules/16-remote-routing.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "youtube",
+      "kind": "RULE-SET",
+      "policy": "PROXY",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/YouTube/YouTube.list",
+      "commit": "0fa60782abfe70f58da510e90d9086136cf0d855",
+      "commit_date": "2025-06-17T07:19:38Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "f764cd91a779982225b3553ece8033c86a6545f4990f5fefd356805de962aee9",
+      "bytes": 5436,
+      "used_in": [
+        "src/rules/16-remote-routing.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "telegram",
+      "kind": "RULE-SET",
+      "policy": "PROXY",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/Telegram/Telegram.list",
+      "commit": "a75313d36b049b8aca5b26beffafb1b0ec8c564d",
+      "commit_date": "2025-12-21T16:23:05Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "09f093cce5b3e2994147a2640e03040aac75e1db7bf2103fd1c9a2509b0176ab",
+      "bytes": 1338,
+      "used_in": [
+        "src/rules/16-remote-routing.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "google",
+      "kind": "RULE-SET",
+      "policy": "PROXY",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/Google/Google.list",
+      "commit": "d607096c765c43118944fc9441a350404c82df67",
+      "commit_date": "2026-05-11T18:44:43Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "c6efe08ab4c0a12ddba20f5e75abfba2dd63a42b810f8cb5c303433a38e93b73",
+      "bytes": 19777,
+      "used_in": [
+        "src/rules/16-remote-routing.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "china-v2fly",
+      "kind": "RULE-SET",
+      "policy": "DIRECT",
+      "repo": "poohyeban/shadowrocket-rules",
+      "branch": "main",
+      "path": "rules/China/Sources/China-v2fly-Domain.list",
+      "commit": "19e4bdad1caefe503c1bf247e44723f104ccf41f",
+      "commit_date": "2026-12-03T18:49:11Z",
+      "license": "MIT",
+      "status": "active",
+      "bump": true,
+      "sha256": "3b58a52ee776a5f9a768b105de78e63ec3b2a593cd535dbcb66a3a40887c710d",
+      "bytes": 186433,
+      "used_in": [
+        "src/rules/16-remote-routing.list"
+      ],
+      "pinned_at": "2026-12-04"
+    },
+    {
+      "id": "china-domain",
+      "kind": "DOMAIN-SET",
+      "policy": "DIRECT",
+      "repo": "blackmatrix7/ios_rule_script",
+      "branch": "master",
+      "path": "rule/Shadowrocket/China/China_Domain.list",
+      "commit": "4448e02fd1149a51f9291ba89e259d8d1ed512a7",
+      "commit_date": "2026-06-21T18:41:08Z",
+      "license": "GPL-2.0",
+      "status": "archived",
+      "bump": false,
+      "sha256": "d35eec789ae09a6d2b6dd48ed2c52d6d811f433b1e73a92b2f9246b778fa7923",
+      "bytes": 51067,
+      "used_in": [
+        "src/rules/16-remote-routing.list"
+      ],
+      "pinned_at": "2026-12-04"
+    }
+  ]
+}

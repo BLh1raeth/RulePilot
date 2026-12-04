@@ -1,0 +1,78 @@
+"""Offline tests for SHA-pinned third-party remotes and bump_remote_pins.py."""
+import json, subprocess, sys, tempfile, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'scripts'))
+import bump_remote_pins as B  # noqa: E402
+
+SRC_LISTS = [
+    ROOT / 'src/rules/09-steam-cn.list',
+    ROOT / 'src/rules/10-ads-remote.list',
+    ROOT / 'src/rules/16-remote-routing.list',
+]
+
+
+class RepoPinTests(unittest.TestCase):
+    def test_pins_json_matches_src_and_uses_shas(self):
+        data = B.load_pins()
+        self.assertFalse(B.local_errors(data), B.local_errors(data))
+        bumpable = [p for p in data['pins'] if p.get('bump')]
+        self.assertEqual([p['id'] for p in bumpable], ['china-v2fly'])
+        archived = [p for p in data['pins'] if not p.get('bump')]
+        self.assertTrue(all(p['status'] == 'archived' for p in archived))
+        self.assertTrue(all(p['repo'] == 'blackmatrix7/ios_rule_script' for p in archived))
+
+    def test_src_has_no_branch_refs_for_known_remotes(self):
+        text = '\n'.join(p.read_text(encoding='utf-8') for p in SRC_LISTS)
+        self.assertNotIn('/master/', text)
+        self.assertNotIn('/main/', text)
+        for p in B.load_pins()['pins']:
+            self.assertIn(B.pin_url(p), text)
+
+    def test_cli_requires_one_mode(self):
+        r = subprocess.run([sys.executable, 'scripts/bump_remote_pins.py', '--check', '--bump'],
+                           cwd=ROOT, capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0)
+        r = subprocess.run([sys.executable, 'scripts/bump_remote_pins.py', '--check', '--offline'],
+                           cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+
+
+class SyncAndCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        (self.tmp / 'src' / 'rules').mkdir(parents=True)
+        self.pin = {
+            'id': 'demo', 'kind': 'RULE-SET', 'policy': 'DIRECT',
+            'repo': 'example/rules', 'branch': 'main',
+            'path': 'a.list', 'commit': 'a' * 40, 'license': 'MIT',
+            'status': 'active', 'bump': True, 'sha256': '0' * 64,
+            'bytes': 1, 'used_in': ['src/rules/demo.list'],
+        }
+        self.list = self.tmp / 'src' / 'rules' / 'demo.list'
+        self.list.write_text(
+            'RULE-SET,https://raw.githubusercontent.com/example/rules/main/a.list,DIRECT\n',
+            encoding='utf-8')
+        self.data = {'pins': [self.pin]}
+
+    def test_apply_pin_rewrites_branch_url(self):
+        n = B.apply_pin(self.pin, root=self.tmp)
+        self.assertEqual(n, 1)
+        self.assertIn('example/rules/' + 'a' * 40 + '/a.list', self.list.read_text())
+        self.assertFalse(B.local_errors(self.data, root=self.tmp))
+
+    def test_local_errors_on_branch_leftover(self):
+        # pin json already has a SHA, but the file still points at main
+        errs = B.local_errors(self.data, root=self.tmp)
+        self.assertTrue(any('does not contain the pinned URL' in e or 'branch' in e for e in errs))
+
+    def test_refuses_non_sha_commit(self):
+        self.pin['commit'] = 'main'
+        self.list.write_text('RULE-SET,https://raw.githubusercontent.com/example/rules/main/a.list,DIRECT\n')
+        errs = B.local_errors(self.data, root=self.tmp)
+        self.assertTrue(any('40-hex' in e for e in errs))
+
+
+if __name__ == '__main__':
+    unittest.main()

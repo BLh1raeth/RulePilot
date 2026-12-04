@@ -1,6 +1,13 @@
 # Changelog
 
 
+## V3.3 follow-up (license + remote pins, unreleased)
+- Add a CC BY-SA 4.0 `LICENSE` and record Johnshall attribution. Third-party remote lists keep their original licenses and are referenced by SHA-pinned URLs, not vendored.
+- Pin blackmatrix7 (archived) and poohyeban China-v2fly remote-set URLs to a content-verified commit SHA. Policy vs live unpinned lists at pin time: 0 changes. Preview/canary bytes change only in those URLs.
+- Add `src/remote-pins.json` and `scripts/bump_remote_pins.py` so the weekly routine can check and bump China-v2fly (`--check` / `--bump`), rebuild, and run a harness policy diff. DNS, IPv6 and MITM are unchanged.
+
+
+
 ## V3.3 (unreleased, PR #1-#3)
 - Source of truth moved to `src/`; `scripts/build.py` regenerates `preview/RulePilot.conf` byte-identically (sha256 256dce32...).
 - Frozen baseline `baseline/v3.2.9` with remote-set manifest; harness `diff` / `replay`; GitHub Actions gate; main branch protection.
