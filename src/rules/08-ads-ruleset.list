@@ -1,0 +1,4 @@
+# 08 Upstream advertising and telemetry baseline (RulePilot-reviewed Johnshall snapshot, pinned remote set)
+# Source: rulesets/ads.list at tag ads-ruleset-v1; regenerate with scripts/update_ads_ruleset.py, bump the SHA by PR.
+RULE-SET,https://raw.githubusercontent.com/BLh1raeth/RulePilot/06dc06d0adaf6b987975eed7c484bbaabdac32ba/rulesets/ads.list,REJECT
+

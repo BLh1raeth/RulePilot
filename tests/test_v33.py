@@ -279,6 +279,53 @@ class OrderTests(unittest.TestCase):
         self.assertEqual(build.module_ids('gen:exceptions:01+01a'), ['01', '01a'])
 
 
+class AdsRulesetTests(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import update_ads_ruleset as U
+        self.U = U
+
+    def test_extract_and_delta(self):
+        up = self.U.extract('# c\nDOMAIN-SUFFIX,A.example,Reject # x\nDOMAIN-SUFFIX,b.example,Proxy\n'
+                            'DOMAIN-SUFFIX,c.example,REJECT\nDOMAIN-SUFFIX,a.example,Reject\n', 'REJECT')
+        self.assertEqual(up, ['DOMAIN-SUFFIX,a.example', 'DOMAIN-SUFFIX,c.example'])
+        delta = [dict(op='remove', rule='DOMAIN-SUFFIX,c.example', after='', reason='r', ref='x', comment='', line=2),
+                 dict(op='add', rule='DOMAIN,z.example', after='DOMAIN-SUFFIX,a.example', reason='r', ref='x',
+                      comment='why', line=3)]
+        out, st = self.U.apply_delta(up, delta)
+        self.assertEqual(out, ['DOMAIN-SUFFIX,a.example', '# why', 'DOMAIN,z.example'])
+        self.assertEqual(st, dict(upstream=2, removed=1, added=1, entries=2))
+
+    def test_stale_delta_rejected(self):
+        with self.assertRaises(SystemExit):
+            self.U.apply_delta(['DOMAIN-SUFFIX,a.example'], [dict(op='remove', rule='DOMAIN-SUFFIX,gone.example',
+                               after='', reason='r', ref='x', comment='', line=2)])
+
+    def test_blob_sha(self):
+        self.assertEqual(self.U.blob_sha(b''), 'e69de29bb2d1d6434b8b29ae775ad8c2e48c5391')
+
+    def test_committed_ruleset_header_and_attribution(self):
+        txt = (ROOT / 'rulesets' / 'ads.list').read_text()
+        self.assertIn('CC BY-SA 4.0', txt.split('\n', 5)[3])
+        self.assertIn('Johnshall', txt)
+        n = sum(1 for l in txt.splitlines() if l and not l.startswith('#'))
+        self.assertIn('# Entries: %d' % n, txt)
+
+
+class PinTests(unittest.TestCase):
+    def test_self_references_are_sha_pinned(self):
+        import re
+        for t in build.load_targets().values():
+            txt = (ROOT / t['output']).read_text()
+            for url in re.findall(r'https://raw\.githubusercontent\.com/BLh1raeth/RulePilot/[^\s,]+', txt):
+                if 'update-url' in txt.split(url)[0].splitlines()[-1]:
+                    continue  # the channel's own update-url follows a branch by design
+                self.assertRegex(url, r'/RulePilot/[0-9a-f]{40}/', url)
+
+    def test_preview_update_url_unchanged(self):
+        self.assertIn('update-url = https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf',
+                      (ROOT / 'preview' / 'RulePilot.conf').read_text())
+
 class ReviewFixTests3(unittest.TestCase):
     """Third Codex round on PR #1."""
 
@@ -357,6 +404,36 @@ class ReviewFixTests4(unittest.TestCase):
         self.assertEqual(st['unsupported_rules'], 1)
         self.assertEqual(st['indeterminate'], 1)
 
+
+class ReviewFixTestsPR3(unittest.TestCase):
+    """Codex review on PR #3."""
+
+    def test_ads_ruleset_built_offline_from_src(self):
+        t = build.load_targets()['ads-ruleset']
+        self.assertEqual(build.render(t), (ROOT / 'rulesets' / 'ads.list').read_bytes())
+
+    def test_check_and_bump_rejected_before_writing(self):
+        sys.path.insert(0, str(ROOT / 'scripts'))
+        import update_ads_ruleset as U
+        meta = ROOT / 'src' / 'rulesets' / 'ads' / 'upstream.json'
+        before = meta.read_bytes()
+        with tempfile.TemporaryDirectory() as d:
+            up = Path(d) / 'up.conf'
+            up.write_text('DOMAIN-SUFFIX,a.example,Reject\n')
+            with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()), \
+                    __import__('contextlib').redirect_stderr(io.StringIO()):
+                U.main(['--upstream', str(up), '--bump', '--check'])
+            # stale delta: bump must fail validation without touching metadata
+            with self.assertRaises(SystemExit), redirect_stdout(io.StringIO()):
+                U.main(['--upstream', str(up), '--bump'])
+        self.assertEqual(meta.read_bytes(), before)
+
+    def test_blob_mismatch_between_extract_and_pin_fails_build(self):
+        import ruleset_lib as RL
+        blob, rules = RL.read_upstream_extract((ROOT / 'src/rulesets/ads/upstream.list').read_text())
+        meta = json.loads((ROOT / 'src/rulesets/ads/upstream.json').read_text())
+        self.assertEqual(blob, meta['upstream']['blob'])
+        self.assertEqual(len(rules), 54989)
 
 class ReviewFixTests5(unittest.TestCase):
     """Fifth Codex round on PR #1."""

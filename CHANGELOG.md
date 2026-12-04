@@ -1,5 +1,13 @@
 # Changelog
 
+
+## V3.3 (unreleased, PR #1-#3)
+- Source of truth moved to `src/`; `scripts/build.py` regenerates `preview/RulePilot.conf` byte-identically (sha256 256dce32...).
+- Frozen baseline `baseline/v3.2.9` with remote-set manifest; harness `diff` / `replay`; GitHub Actions gate; main branch protection.
+- `src/exceptions.tsv` for modules 00-06 with evidence; expectations generated from it (306 checks).
+- Canary channel `canary/RulePilot.conf` (own update-url on the `canary` branch): normalized module order and the ad snapshot replaced by the pinned, reviewed `rulesets/ads.list` (tag `ads-ruleset-v1`). Policy diff vs preview and vs baseline: 0 changes.
+- Preview content, DNS, IPv6 and MITM unchanged.
+
 ## V3.2.9 preview — 2026-12-04
 - Correct two items misapplied in V3.2.8: the review answers referred to the chat decision list, not section 10 of the audit report.
 - Add exact `DOMAIN,beacons2.gvt2.com,REJECT` and `DOMAIN,beacons3.gvt2.com,REJECT` next to the existing beacons rules. Do not restore a broad `gvt2.com` suffix.

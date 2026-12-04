@@ -49,3 +49,12 @@ GitHub Actions 未接入；若要做每日检查，在本机或任意 runner 上
 
 ## 隐私与反馈
 仅提交脱敏后的最小复现信息（必要域名、匹配策略、预期策略、客户端版本）。不要提交原始日志、完整 URL、节点凭据、订阅链接、证书或个人网络信息。静态测试不能替代真实客户端验证。
+
+## 渠道（V3.3 起）
+
+| 渠道 | 订阅地址 | 说明 |
+|---|---|---|
+| preview（稳定） | `https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf` | 当前使用中的配置，内容不随 V3.3 改变 |
+| canary（测试） | `https://raw.githubusercontent.com/BLh1raeth/RulePilot/canary/canary/RulePilot.conf` | 新架构：规范模块顺序 + 固定 SHA 的审核版广告规则集；与 preview 策略差异为 0 |
+
+维护流程、例外表格式、规则集升级与回滚见 [docs/maintenance.md](docs/maintenance.md)。
