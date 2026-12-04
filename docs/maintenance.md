@@ -10,10 +10,44 @@
 | `src/general/*.conf` | `[General]` 段与 `[Rule]` 开头。DNS / IPv6 / 更新地址只在这里改 |
 | `src/rules/NN-*.list` | 规则模块，一个文件一个模块，文件内含模块标题注释 |
 | `src/tail.conf` | `[URL Rewrite]` 与 `[MITM]`（MITM 默认关闭） |
-| `preview/RulePilot.conf` 等 | **生成物**，禁止手改；由 `scripts/build.py` 生成 |
+| `src/exceptions.tsv` | 手写例外（模块 00–06）唯一来源，见 1a |
+| `src/expectations.tsv` | 手写回归期望；`tools/harness/expectations.tsv` 是生成物 |
+| `preview/RulePilot.conf`、`canary/RulePilot.conf`、`tools/harness/expectations.tsv` | **生成物**，禁止手改；由 `scripts/build.py` 生成 |
 | `baseline/<版本>/` | 冻结的回归基线：原样配置 + `manifest.json`（sha256、远程集 URL/ETag/sha256/条目数/上游 commit） |
 | `baseline/CURRENT` | CI 使用的基线名 |
 | `baseline/approved-changes.tsv` | 当前 PR 相对基线**已批准**的策略变化 |
+
+## 1a. 手写例外：`src/exceptions.tsv`
+
+模块 00–06（以及从 01 拆出的 01a：Apple 账户/商店/设备直连）不再有 `.list` 文件，全部由 `src/exceptions.tsv` 生成，规则与回归期望同源。
+
+| 列 | 含义 |
+|---|---|
+| `module` | 模块 id（`00`…`06`、`01a`） |
+| `kind` | `DOMAIN` / `DOMAIN-SUFFIX` / `DOMAIN-KEYWORD` / `IP-CIDR(6)`；或 `MODULE`（模块标题，输出 `# 值`）、`NOTE`（说明注释，输出 `# 值`，同时是其后规则的理由）、`BLANK`（空行） |
+| `value` | 主机 / 后缀 / 注释文本 |
+| `policy` | `DIRECT` / `PROXY` / `REJECT` |
+| `expect` | 期望的实际生效策略；留空 = 与 `policy` 相同 |
+| `level` | 期望不符时 `fail` 或 `warn` |
+| `purpose` | 用途分类（如 `compat-exception`、`apple-account-direct`） |
+| `rationale` | 额外理由（主理由写在上方的 `NOTE` 行，会进入配置注释） |
+| `evidence` | 证据：引入提交、审计文档、日志审计说明（不得含原始日志/URL/节点） |
+| `added` | 引入版本与日期，如 `V3.2.8 2026-12-04` |
+
+规则行要求 `purpose`、`evidence`、`added` 非空；重复规则、未知策略会使构建失败。`src/expectations.tsv` 是手写期望；构建把它与例外表生成的期望（每条 DOMAIN/SUFFIX 一条，SUFFIX 另加 `rp-probe.` 子域）合并写入 `tools/harness/expectations.tsv`，二者矛盾时构建失败。
+
+新增例外：在对应模块的 `NOTE` 下加一行 → `python3 scripts/build.py` → `approved-changes.tsv` 登记该策略变化 → PR。
+
+## 1b. 模块顺序约束
+
+`src/targets.json` 的 `order_constraints` 记录了经策略 diff 证明的先后关系（违反即构建失败），例如：
+- 07 旧版海外兼容必须在 08/10 广告之前（否则 90 个探针变化：adobe/amazon/go.com/aol 等）；
+- 08/10 广告必须在 11 海外服务、12–15 国内、16 远程分流之前（87 / 1529 个探针）；
+- 01 定向广告必须在 02/03 Apple 之前（metrics.mzstatic.com、securemetrics.apple.com.cn）；
+- 09 SteamCN 必须在 11 之前（cm.steampowered.com 等直连）；
+- 00 / 06 例外必须在全部广告之前。
+
+模块标题里的数字是模块 id，不是位置。canary 采用规范顺序：例外(00, 01a, 06, 05) → 定向广告 01 → Apple 02–04 → Steam CN 09 → 旧版海外 07 → 广告快照 08 → AdvertisingLite 10 → 海外服务 11 → 国内 12–15 → 远程分流 16 → IP 17 → FINAL 18；与 preview 的策略 diff 为 0。
 
 ## 2. 构建
 

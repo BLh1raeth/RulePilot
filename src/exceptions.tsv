@@ -1,0 +1,157 @@
+module	kind	value	policy	expect	level	purpose	rationale	evidence	added
+00	MODULE	00 Essential service compatibility (V3.2.1; runtime confirmation pending)				compat-exception			
+00	NOTE	NetEase startup: exact exceptions before all local and remote ad filters.				compat-exception			
+00	DOMAIN	ac.dun.163yun.com	DIRECT		fail	compat-exception		commit 7557765	V3.2.1 2026-12-01
+00	DOMAIN	wanproxy.127.net	DIRECT		fail	compat-exception		commit 7557765	V3.2.1 2026-12-01
+00	NOTE	ByteDance HTTPDNS: narrow compatibility exception; runtime/privacy behavior pending.				compat-exception			
+00	DOMAIN	dig.bdurl.net	DIRECT		fail	compat-exception		commit 092dfea	V3.2.2 2026-12-01
+00	NOTE	Alibaba CDN HTTPDNS: exact compatibility exception; privacy/runtime review pending.				compat-exception			
+00	DOMAIN	umc.danuoyi.alicdn.com	DIRECT		fail	compat-exception		commit 7cef970	V3.2.4 2026-12-03
+00	NOTE	Jielong mini-program: align API, resources and file traffic; upload retest pending.				compat-exception			
+00	DOMAIN	api.jielong.com	DIRECT		fail	compat-exception		commit 439f746	V3.2.5 2026-12-03
+00	DOMAIN	resoure-cos.jielong.com	DIRECT		fail	compat-exception		commit 439f746	V3.2.5 2026-12-03
+00	DOMAIN	jielong-file-cos.jielong.com	DIRECT		fail	compat-exception		commit 439f746	V3.2.5 2026-12-03
+00	NOTE	Domestic app resources: exact routing candidates from local log audit; runtime retest pending.				compat-exception			
+00	DOMAIN	youpin.img898.com	DIRECT		fail	compat-exception		commit 23418a3	V3.2.6 2026-12-04
+00	DOMAIN	workbuddy-space-static.codebuddy.work	DIRECT		fail	compat-exception		commit 23418a3	V3.2.6 2026-12-04
+00	DOMAIN	electric-shop.yaoguo.com	DIRECT		fail	compat-exception		commit 23418a3	V3.2.6 2026-12-04
+01	MODULE	01 Targeted advertising and attribution				ad-reject			
+01	DOMAIN-SUFFIX	amazon-adsystem.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	awstrack.me	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	pagead.l.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	partnerad.l.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	www-google-analytics.l.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ssl-google-analytics.l.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	pagead.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	pagead-tpc.l.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	mobileads.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ads.google.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	app-ads-services.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	app-analytics-services.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	NOTE	Restore first-match REJECT for ad/telemetry hosts shadowed by later broad PROXY/DIRECT suffixes (V3.2.7).				ad-reject			
+01	DOMAIN-SUFFIX	aax-eu-dub.amazon.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	adimages.go.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ads-img.mozilla.org	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ads.bing.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ads.linkedin.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ads.mozilla.org	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	ads.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	adsatt.espn.go.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	adserver.bing.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	advertising.amazon.de	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	analytics.pointdrive.linkedin.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	analytics.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	bat.bing.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	beap.gemini.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	c2shb.pubgw.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	incoming.telemetry.mozilla.org	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	NOTE	V3.2.8: Meta Audience Network host (an.facebook.com). ads.facebook.com stays PROXY (redirects to Meta for Business).				ad-reject			
+01	DOMAIN	an.facebook.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+01	NOTE	V3.2.8: ByteDance/Fanqie ad endpoints otherwise DIRECT via China-v2fly; exact hosts only, zijieapi.com untouched.				ad-reject			
+01	DOMAIN	ads3-normal.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+01	DOMAIN	ads3-normal-hl.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+01	DOMAIN	ads5-normal.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+01	DOMAIN	ads5-normal-hl.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+01	DOMAIN-SUFFIX	mads-fe.amazon.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	marketingsolutions.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	metrics.mzstatic.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	n.gemini.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	partnerads.ysm.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	sanalytics.disneyplus.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	securemetrics.apple.com.cn	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01	DOMAIN-SUFFIX	video-ads.a2z.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
+01a	BLANK								
+01a	NOTE	Apple Account authentication / V3.2.3 compatibility test				apple-account-direct			
+01a	DOMAIN	account.apple.com	DIRECT		fail	apple-account-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	appleid.cdn-apple.com	DIRECT		fail	apple-account-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	idmsa.apple.com	DIRECT		fail	apple-account-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	gsa.apple.com	DIRECT		fail	apple-account-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	gsas.apple.com	DIRECT		fail	apple-account-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	gsa-gpk.apple.com	DIRECT		fail	apple-account-direct		commit 7cef970	V3.2.4 2026-12-03
+01a	NOTE	Apple Store / exact observed hosts and documented store host				apple-store-direct			
+01a	DOMAIN	itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	se2.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	iosapps.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	p14-buy.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	pd.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	sf-api-token-service.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	musicstatus.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	amp-api.apps.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	amp-api-updates.apps.apple.com	DIRECT		fail	apple-store-direct		commit 84fdffe	V3.2.3 2026-12-01
+01a	DOMAIN	p23-buy.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 7cef970	V3.2.4 2026-12-03
+01a	DOMAIN	entitlements.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 7cef970	V3.2.4 2026-12-03
+01a	DOMAIN	downloaddispatch.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 7cef970	V3.2.4 2026-12-03
+01a	NOTE	Apple device validation / exact host				apple-device-direct			
+01a	DOMAIN	api.devicecheck.apple.com	DIRECT		fail	apple-device-direct		commit 84fdffe	V3.2.3 2026-12-01
+02	MODULE	02 Apple / certificates, updates, time				apple-system			
+02	DOMAIN	xp.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	ocsp2.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	mzstorekit.itunes.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	inappcheck.itunes.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	sandbox.itunes.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	ocsp.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	valid.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	ppq.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	mesu.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	gdmf.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	swscan.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	swcdn.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	swdist.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	gs-loc-cn.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	gspe19-cn.ls-apple.com.akadns.net	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	mesu-china.apple.com.akadns.net	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	support-china.apple-support.akadns.net	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	ocsp-lb.apple.com.akadns.net	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	ocsp.digicert.cn	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	ocsp.digicert.com	DIRECT		fail	apple-system		commit 7cef970	V3.2.4 2026-12-03
+02	DOMAIN	app-site-association.cdn-apple.com	DIRECT		fail	apple-system		commit 7cef970	V3.2.4 2026-12-03
+02	DOMAIN	updates.cdn-apple.com	DIRECT		fail	apple-system		commit 7cef970	V3.2.4 2026-12-03
+02	DOMAIN	cacerts.digicert.cn	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	configuration.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	time.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	time-ios.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	weatherkit.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	amp-api.sandbox.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+02	DOMAIN	register-development.appattest.apple.com	DIRECT		fail	apple-system		commit d1beff7	V3.2 2026-12-01
+03	MODULE	03 Apple / store candidates and mainland iCloud				apple-store			
+03	DOMAIN	bag.itunes.apple.com	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+03	DOMAIN	fpinit.itunes.apple.com	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+03	DOMAIN	amp-api-edge.apps.apple.com	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+03	DOMAIN	init.itunes.apple.com	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+03	DOMAIN-SUFFIX	icloud.com.cn	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+03	DOMAIN-SUFFIX	apple.com.cn	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+03	DOMAIN-SUFFIX	mzstatic.com	DIRECT		fail	apple-store		commit d1beff7	V3.2 2026-12-01
+04	MODULE	04 Apple / region-sensitive and private relay (routing, not a feature guarantee)				apple-region-proxy			
+04	DOMAIN	apple-relay.cloudflare.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	apple-relay.fastly-edge.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	apple-relay.apple.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	cp4.cloudflare.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	mask.icloud.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	mask-h2.icloud.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	mask-api.icloud.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+04	DOMAIN	gateway.icloud.com	PROXY		fail	apple-region-proxy		commit d1beff7	V3.2 2026-12-01
+05	MODULE	05 Diagnostics / explicit exit testing				diagnostics-proxy			
+05	DOMAIN-SUFFIX	dnscheck.tools	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01
+05	DOMAIN-SUFFIX	browserleaks.com	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01
+05	DOMAIN-SUFFIX	icanhazip.com	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01
+05	DOMAIN-SUFFIX	ipify.org	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01
+05	DOMAIN-SUFFIX	ipapi.co	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01
+06	MODULE	06 Targeted business compatibility				business-compat			
+06	NOTE	ByteDance effect resource CDN: exact host only.				business-compat			
+06	DOMAIN	lf3-effectcdn-tos.byteeffecttos.com	DIRECT		fail	business-compat		commit 092dfea	V3.2.2 2026-12-01
+06	DOMAIN	api5-hl.qishui.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	api.youpin898.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	pic.youpinimg.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	pic-bak1.youpinimg.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	api.c5game.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	imgheybox.max-c.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	img.zbt.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	resources.zbt.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	jstatic.3.cn	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	DOMAIN	perfops.byte-test.com	DIRECT		fail	business-compat		commit d1beff7	V3.2 2026-12-01
+06	NOTE	V3.2.8: Ping An Lufax official site; accepted after review. Exact hosts only.				business-compat			
+06	DOMAIN	lufax.com	DIRECT		fail	business-compat		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+06	DOMAIN	www.lufax.com	DIRECT		fail	business-compat		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+06	NOTE	V3.2.8: Shumei (数美) risk-control / captcha SDK. User chose compatibility over privacy.				business-compat			
+06	NOTE	Blocked only by AdvertisingLite DOMAIN-SET `.fengkongcloud.com` (list L5184); no local line.				business-compat			
+06	DOMAIN-SUFFIX	fengkongcloud.com	DIRECT		fail	business-compat		commit 05ba926; docs/audit/v3.2.8.md	V3.2.8 2026-12-04

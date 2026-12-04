@@ -4,13 +4,13 @@
       "output": "preview/RulePilot.conf",
       "parts": [
         "general/preview.conf",
-        "rules/00-compat.list",
-        "rules/01-ads-targeted.list",
-        "rules/02-apple-system.list",
-        "rules/03-apple-store.list",
-        "rules/04-apple-region.list",
-        "rules/05-diagnostics.list",
-        "rules/06-business.list",
+        "gen:exceptions:00",
+        "gen:exceptions:01+01a",
+        "gen:exceptions:02",
+        "gen:exceptions:03",
+        "gen:exceptions:04",
+        "gen:exceptions:05",
+        "gen:exceptions:06",
         "rules/07-overseas-legacy.list",
         "rules/08-ads-johnshall.list",
         "rules/09-steam-cn.list",
@@ -25,6 +25,117 @@
         "rules/18-final.list",
         "tail.conf"
       ]
+    },
+    "expectations": {
+      "output": "tools/harness/expectations.tsv",
+      "kind": "data",
+      "parts": [
+        "gen:expectations"
+      ]
+    },
+    "canary": {
+      "output": "canary/RulePilot.conf",
+      "parts": [
+        "general/canary.conf",
+        "gen:exceptions:00",
+        "gen:exceptions:01a",
+        "gen:exceptions:06",
+        "gen:exceptions:05",
+        "gen:exceptions:01",
+        "gen:exceptions:02",
+        "gen:exceptions:03",
+        "gen:exceptions:04",
+        "rules/09-steam-cn.list",
+        "rules/07-overseas-legacy.list",
+        "rules/08-ads-johnshall.list",
+        "rules/10-ads-remote.list",
+        "rules/11-overseas-services.list",
+        "rules/12-cn-tencent.list",
+        "rules/13-cn-gaming.list",
+        "rules/14-cn-bytedance.list",
+        "rules/15-cn-commerce.list",
+        "rules/16-remote-routing.list",
+        "rules/17-ip.list",
+        "rules/18-final.list",
+        "tail.conf"
+      ]
     }
-  }
+  },
+  "order_constraints": [
+    [
+      "01",
+      "02",
+      "Apple DIRECT suffixes (apple.com.cn, mzstatic.com) would un-block metrics.mzstatic.com / securemetrics.apple.com.cn"
+    ],
+    [
+      "01",
+      "03",
+      "same as above"
+    ],
+    [
+      "07",
+      "08",
+      "legacy overseas PROXY exceptions (adobe/amazon/go.com/aol...) must beat the ad snapshot: 90 probes change otherwise"
+    ],
+    [
+      "07",
+      "10",
+      "same as above for AdvertisingLite"
+    ],
+    [
+      "08",
+      "11",
+      "ad snapshot must beat overseas service PROXY suffixes (ads.youtube.com, ads.twitter.com...): 87 probes"
+    ],
+    [
+      "10",
+      "11",
+      "AdvertisingLite must beat overseas service PROXY suffixes (adeventtracker.spotify.com...)"
+    ],
+    [
+      "09",
+      "11",
+      "SteamCN DIRECT (cm.steampowered.com etc.) must beat steampowered.com PROXY"
+    ],
+    [
+      "10",
+      "12",
+      "ads must beat domestic DIRECT modules: 1529 probes change otherwise"
+    ],
+    [
+      "10",
+      "16",
+      "ads must beat China-v2fly / China_Domain DIRECT"
+    ],
+    [
+      "00",
+      "01",
+      "compat exceptions precede every ad filter"
+    ],
+    [
+      "00",
+      "08",
+      "compat exceptions precede every ad filter"
+    ],
+    [
+      "00",
+      "10",
+      "compat exceptions precede every ad filter"
+    ],
+    [
+      "06",
+      "08",
+      "business exceptions precede the ad snapshot"
+    ],
+    [
+      "06",
+      "10",
+      "business exceptions precede AdvertisingLite (fengkongcloud.com)"
+    ],
+    [
+      "17",
+      "18",
+      "IP rules before FINAL"
+    ]
+  ]
 }

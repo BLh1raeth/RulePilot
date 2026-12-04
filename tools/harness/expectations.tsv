@@ -144,3 +144,169 @@ www.yccdn.com	REJECT	fail	V3.2.9: yccdn override removed
 img.yccdn.com	REJECT	fail	V3.2.9: yccdn override removed
 beacons2.gvt2.com	REJECT	fail	V3.2.9: exact REJECT added beside existing beacons
 beacons3.gvt2.com	REJECT	fail	V3.2.9: exact REJECT added beside existing beacons
+# --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---
+ac.dun.163yun.com	DIRECT	fail	exceptions.tsv:4 compat-exception
+wanproxy.127.net	DIRECT	fail	exceptions.tsv:5 compat-exception
+dig.bdurl.net	DIRECT	fail	exceptions.tsv:7 compat-exception
+umc.danuoyi.alicdn.com	DIRECT	fail	exceptions.tsv:9 compat-exception
+api.jielong.com	DIRECT	fail	exceptions.tsv:11 compat-exception
+resoure-cos.jielong.com	DIRECT	fail	exceptions.tsv:12 compat-exception
+jielong-file-cos.jielong.com	DIRECT	fail	exceptions.tsv:13 compat-exception
+youpin.img898.com	DIRECT	fail	exceptions.tsv:15 compat-exception
+workbuddy-space-static.codebuddy.work	DIRECT	fail	exceptions.tsv:16 compat-exception
+electric-shop.yaoguo.com	DIRECT	fail	exceptions.tsv:17 compat-exception
+rp-probe.amazon-adsystem.com	REJECT	fail	exceptions.tsv:19 ad-reject (suffix probe)
+awstrack.me	REJECT	fail	exceptions.tsv:20 ad-reject
+rp-probe.awstrack.me	REJECT	fail	exceptions.tsv:20 ad-reject (suffix probe)
+pagead.l.google.com	REJECT	fail	exceptions.tsv:21 ad-reject
+rp-probe.pagead.l.google.com	REJECT	fail	exceptions.tsv:21 ad-reject (suffix probe)
+partnerad.l.google.com	REJECT	fail	exceptions.tsv:22 ad-reject
+rp-probe.partnerad.l.google.com	REJECT	fail	exceptions.tsv:22 ad-reject (suffix probe)
+www-google-analytics.l.google.com	REJECT	fail	exceptions.tsv:23 ad-reject
+rp-probe.www-google-analytics.l.google.com	REJECT	fail	exceptions.tsv:23 ad-reject (suffix probe)
+ssl-google-analytics.l.google.com	REJECT	fail	exceptions.tsv:24 ad-reject
+rp-probe.ssl-google-analytics.l.google.com	REJECT	fail	exceptions.tsv:24 ad-reject (suffix probe)
+pagead.google.com	REJECT	fail	exceptions.tsv:25 ad-reject
+rp-probe.pagead.google.com	REJECT	fail	exceptions.tsv:25 ad-reject (suffix probe)
+pagead-tpc.l.google.com	REJECT	fail	exceptions.tsv:26 ad-reject
+rp-probe.pagead-tpc.l.google.com	REJECT	fail	exceptions.tsv:26 ad-reject (suffix probe)
+mobileads.google.com	REJECT	fail	exceptions.tsv:27 ad-reject
+rp-probe.mobileads.google.com	REJECT	fail	exceptions.tsv:27 ad-reject (suffix probe)
+rp-probe.ads.google.com	REJECT	fail	exceptions.tsv:28 ad-reject (suffix probe)
+app-ads-services.com	REJECT	fail	exceptions.tsv:29 ad-reject
+rp-probe.app-ads-services.com	REJECT	fail	exceptions.tsv:29 ad-reject (suffix probe)
+app-analytics-services.com	REJECT	fail	exceptions.tsv:30 ad-reject
+rp-probe.app-analytics-services.com	REJECT	fail	exceptions.tsv:30 ad-reject (suffix probe)
+aax-eu-dub.amazon.com	REJECT	fail	exceptions.tsv:32 ad-reject
+rp-probe.aax-eu-dub.amazon.com	REJECT	fail	exceptions.tsv:32 ad-reject (suffix probe)
+adimages.go.com	REJECT	fail	exceptions.tsv:33 ad-reject
+rp-probe.adimages.go.com	REJECT	fail	exceptions.tsv:33 ad-reject (suffix probe)
+ads-img.mozilla.org	REJECT	fail	exceptions.tsv:34 ad-reject
+rp-probe.ads-img.mozilla.org	REJECT	fail	exceptions.tsv:34 ad-reject (suffix probe)
+ads.bing.com	REJECT	fail	exceptions.tsv:35 ad-reject
+rp-probe.ads.bing.com	REJECT	fail	exceptions.tsv:35 ad-reject (suffix probe)
+ads.linkedin.com	REJECT	fail	exceptions.tsv:36 ad-reject
+rp-probe.ads.linkedin.com	REJECT	fail	exceptions.tsv:36 ad-reject (suffix probe)
+ads.mozilla.org	REJECT	fail	exceptions.tsv:37 ad-reject
+rp-probe.ads.mozilla.org	REJECT	fail	exceptions.tsv:37 ad-reject (suffix probe)
+rp-probe.ads.yahoo.com	REJECT	fail	exceptions.tsv:38 ad-reject (suffix probe)
+adsatt.espn.go.com	REJECT	fail	exceptions.tsv:39 ad-reject
+rp-probe.adsatt.espn.go.com	REJECT	fail	exceptions.tsv:39 ad-reject (suffix probe)
+adserver.bing.com	REJECT	fail	exceptions.tsv:40 ad-reject
+rp-probe.adserver.bing.com	REJECT	fail	exceptions.tsv:40 ad-reject (suffix probe)
+advertising.amazon.de	REJECT	fail	exceptions.tsv:41 ad-reject
+rp-probe.advertising.amazon.de	REJECT	fail	exceptions.tsv:41 ad-reject (suffix probe)
+analytics.pointdrive.linkedin.com	REJECT	fail	exceptions.tsv:42 ad-reject
+rp-probe.analytics.pointdrive.linkedin.com	REJECT	fail	exceptions.tsv:42 ad-reject (suffix probe)
+analytics.yahoo.com	REJECT	fail	exceptions.tsv:43 ad-reject
+rp-probe.analytics.yahoo.com	REJECT	fail	exceptions.tsv:43 ad-reject (suffix probe)
+bat.bing.com	REJECT	fail	exceptions.tsv:44 ad-reject
+rp-probe.bat.bing.com	REJECT	fail	exceptions.tsv:44 ad-reject (suffix probe)
+beap.gemini.yahoo.com	REJECT	fail	exceptions.tsv:45 ad-reject
+rp-probe.beap.gemini.yahoo.com	REJECT	fail	exceptions.tsv:45 ad-reject (suffix probe)
+c2shb.pubgw.yahoo.com	REJECT	fail	exceptions.tsv:46 ad-reject
+rp-probe.c2shb.pubgw.yahoo.com	REJECT	fail	exceptions.tsv:46 ad-reject (suffix probe)
+incoming.telemetry.mozilla.org	REJECT	fail	exceptions.tsv:47 ad-reject
+rp-probe.incoming.telemetry.mozilla.org	REJECT	fail	exceptions.tsv:47 ad-reject (suffix probe)
+mads-fe.amazon.com	REJECT	fail	exceptions.tsv:55 ad-reject
+rp-probe.mads-fe.amazon.com	REJECT	fail	exceptions.tsv:55 ad-reject (suffix probe)
+marketingsolutions.yahoo.com	REJECT	fail	exceptions.tsv:56 ad-reject
+rp-probe.marketingsolutions.yahoo.com	REJECT	fail	exceptions.tsv:56 ad-reject (suffix probe)
+rp-probe.metrics.mzstatic.com	REJECT	fail	exceptions.tsv:57 ad-reject (suffix probe)
+n.gemini.yahoo.com	REJECT	fail	exceptions.tsv:58 ad-reject
+rp-probe.n.gemini.yahoo.com	REJECT	fail	exceptions.tsv:58 ad-reject (suffix probe)
+partnerads.ysm.yahoo.com	REJECT	fail	exceptions.tsv:59 ad-reject
+rp-probe.partnerads.ysm.yahoo.com	REJECT	fail	exceptions.tsv:59 ad-reject (suffix probe)
+sanalytics.disneyplus.com	REJECT	fail	exceptions.tsv:60 ad-reject
+rp-probe.sanalytics.disneyplus.com	REJECT	fail	exceptions.tsv:60 ad-reject (suffix probe)
+securemetrics.apple.com.cn	REJECT	fail	exceptions.tsv:61 ad-reject
+rp-probe.securemetrics.apple.com.cn	REJECT	fail	exceptions.tsv:61 ad-reject (suffix probe)
+video-ads.a2z.com	REJECT	fail	exceptions.tsv:62 ad-reject
+rp-probe.video-ads.a2z.com	REJECT	fail	exceptions.tsv:62 ad-reject (suffix probe)
+account.apple.com	DIRECT	fail	exceptions.tsv:65 apple-account-direct
+appleid.cdn-apple.com	DIRECT	fail	exceptions.tsv:66 apple-account-direct
+idmsa.apple.com	DIRECT	fail	exceptions.tsv:67 apple-account-direct
+gsa.apple.com	DIRECT	fail	exceptions.tsv:68 apple-account-direct
+gsas.apple.com	DIRECT	fail	exceptions.tsv:69 apple-account-direct
+gsa-gpk.apple.com	DIRECT	fail	exceptions.tsv:70 apple-account-direct
+itunes.apple.com	DIRECT	fail	exceptions.tsv:72 apple-store-direct
+se2.itunes.apple.com	DIRECT	fail	exceptions.tsv:73 apple-store-direct
+iosapps.itunes.apple.com	DIRECT	fail	exceptions.tsv:74 apple-store-direct
+p14-buy.itunes.apple.com	DIRECT	fail	exceptions.tsv:75 apple-store-direct
+pd.itunes.apple.com	DIRECT	fail	exceptions.tsv:76 apple-store-direct
+sf-api-token-service.itunes.apple.com	DIRECT	fail	exceptions.tsv:77 apple-store-direct
+musicstatus.itunes.apple.com	DIRECT	fail	exceptions.tsv:78 apple-store-direct
+amp-api.apps.apple.com	DIRECT	fail	exceptions.tsv:79 apple-store-direct
+amp-api-updates.apps.apple.com	DIRECT	fail	exceptions.tsv:80 apple-store-direct
+p23-buy.itunes.apple.com	DIRECT	fail	exceptions.tsv:81 apple-store-direct
+entitlements.itunes.apple.com	DIRECT	fail	exceptions.tsv:82 apple-store-direct
+downloaddispatch.itunes.apple.com	DIRECT	fail	exceptions.tsv:83 apple-store-direct
+api.devicecheck.apple.com	DIRECT	fail	exceptions.tsv:85 apple-device-direct
+xp.apple.com	DIRECT	fail	exceptions.tsv:87 apple-system
+ocsp2.apple.com	DIRECT	fail	exceptions.tsv:88 apple-system
+mzstorekit.itunes.apple.com	DIRECT	fail	exceptions.tsv:89 apple-system
+inappcheck.itunes.apple.com	DIRECT	fail	exceptions.tsv:90 apple-system
+sandbox.itunes.apple.com	DIRECT	fail	exceptions.tsv:91 apple-system
+ocsp.apple.com	DIRECT	fail	exceptions.tsv:92 apple-system
+valid.apple.com	DIRECT	fail	exceptions.tsv:93 apple-system
+ppq.apple.com	DIRECT	fail	exceptions.tsv:94 apple-system
+mesu.apple.com	DIRECT	fail	exceptions.tsv:95 apple-system
+gdmf.apple.com	DIRECT	fail	exceptions.tsv:96 apple-system
+swscan.apple.com	DIRECT	fail	exceptions.tsv:97 apple-system
+swcdn.apple.com	DIRECT	fail	exceptions.tsv:98 apple-system
+swdist.apple.com	DIRECT	fail	exceptions.tsv:99 apple-system
+gs-loc-cn.apple.com	DIRECT	fail	exceptions.tsv:100 apple-system
+gspe19-cn.ls-apple.com.akadns.net	DIRECT	fail	exceptions.tsv:101 apple-system
+mesu-china.apple.com.akadns.net	DIRECT	fail	exceptions.tsv:102 apple-system
+support-china.apple-support.akadns.net	DIRECT	fail	exceptions.tsv:103 apple-system
+ocsp-lb.apple.com.akadns.net	DIRECT	fail	exceptions.tsv:104 apple-system
+ocsp.digicert.cn	DIRECT	fail	exceptions.tsv:105 apple-system
+ocsp.digicert.com	DIRECT	fail	exceptions.tsv:106 apple-system
+app-site-association.cdn-apple.com	DIRECT	fail	exceptions.tsv:107 apple-system
+updates.cdn-apple.com	DIRECT	fail	exceptions.tsv:108 apple-system
+cacerts.digicert.cn	DIRECT	fail	exceptions.tsv:109 apple-system
+configuration.apple.com	DIRECT	fail	exceptions.tsv:110 apple-system
+time.apple.com	DIRECT	fail	exceptions.tsv:111 apple-system
+time-ios.apple.com	DIRECT	fail	exceptions.tsv:112 apple-system
+weatherkit.apple.com	DIRECT	fail	exceptions.tsv:113 apple-system
+amp-api.sandbox.apple.com	DIRECT	fail	exceptions.tsv:114 apple-system
+register-development.appattest.apple.com	DIRECT	fail	exceptions.tsv:115 apple-system
+bag.itunes.apple.com	DIRECT	fail	exceptions.tsv:117 apple-store
+fpinit.itunes.apple.com	DIRECT	fail	exceptions.tsv:118 apple-store
+amp-api-edge.apps.apple.com	DIRECT	fail	exceptions.tsv:119 apple-store
+init.itunes.apple.com	DIRECT	fail	exceptions.tsv:120 apple-store
+icloud.com.cn	DIRECT	fail	exceptions.tsv:121 apple-store
+rp-probe.icloud.com.cn	DIRECT	fail	exceptions.tsv:121 apple-store (suffix probe)
+apple.com.cn	DIRECT	fail	exceptions.tsv:122 apple-store
+rp-probe.apple.com.cn	DIRECT	fail	exceptions.tsv:122 apple-store (suffix probe)
+rp-probe.mzstatic.com	DIRECT	fail	exceptions.tsv:123 apple-store (suffix probe)
+apple-relay.cloudflare.com	PROXY	fail	exceptions.tsv:125 apple-region-proxy
+apple-relay.fastly-edge.com	PROXY	fail	exceptions.tsv:126 apple-region-proxy
+apple-relay.apple.com	PROXY	fail	exceptions.tsv:127 apple-region-proxy
+cp4.cloudflare.com	PROXY	fail	exceptions.tsv:128 apple-region-proxy
+mask.icloud.com	PROXY	fail	exceptions.tsv:129 apple-region-proxy
+mask-h2.icloud.com	PROXY	fail	exceptions.tsv:130 apple-region-proxy
+mask-api.icloud.com	PROXY	fail	exceptions.tsv:131 apple-region-proxy
+gateway.icloud.com	PROXY	fail	exceptions.tsv:132 apple-region-proxy
+dnscheck.tools	PROXY	fail	exceptions.tsv:134 diagnostics-proxy
+rp-probe.dnscheck.tools	PROXY	fail	exceptions.tsv:134 diagnostics-proxy (suffix probe)
+browserleaks.com	PROXY	fail	exceptions.tsv:135 diagnostics-proxy
+rp-probe.browserleaks.com	PROXY	fail	exceptions.tsv:135 diagnostics-proxy (suffix probe)
+icanhazip.com	PROXY	fail	exceptions.tsv:136 diagnostics-proxy
+rp-probe.icanhazip.com	PROXY	fail	exceptions.tsv:136 diagnostics-proxy (suffix probe)
+ipify.org	PROXY	fail	exceptions.tsv:137 diagnostics-proxy
+rp-probe.ipify.org	PROXY	fail	exceptions.tsv:137 diagnostics-proxy (suffix probe)
+ipapi.co	PROXY	fail	exceptions.tsv:138 diagnostics-proxy
+rp-probe.ipapi.co	PROXY	fail	exceptions.tsv:138 diagnostics-proxy (suffix probe)
+lf3-effectcdn-tos.byteeffecttos.com	DIRECT	fail	exceptions.tsv:141 business-compat
+api5-hl.qishui.com	DIRECT	fail	exceptions.tsv:142 business-compat
+api.youpin898.com	DIRECT	fail	exceptions.tsv:143 business-compat
+pic.youpinimg.com	DIRECT	fail	exceptions.tsv:144 business-compat
+pic-bak1.youpinimg.com	DIRECT	fail	exceptions.tsv:145 business-compat
+api.c5game.com	DIRECT	fail	exceptions.tsv:146 business-compat
+imgheybox.max-c.com	DIRECT	fail	exceptions.tsv:147 business-compat
+img.zbt.com	DIRECT	fail	exceptions.tsv:148 business-compat
+resources.zbt.com	DIRECT	fail	exceptions.tsv:149 business-compat
+jstatic.3.cn	DIRECT	fail	exceptions.tsv:150 business-compat
+perfops.byte-test.com	DIRECT	fail	exceptions.tsv:151 business-compat
+rp-probe.fengkongcloud.com	DIRECT	fail	exceptions.tsv:157 business-compat (suffix probe)

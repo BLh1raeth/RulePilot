@@ -40,7 +40,33 @@ def render_part(part):
     return data
 
 
+def module_ids(part):
+    """Module ids a part contributes: 'rules/09-steam-cn.list' -> ['09'],
+    'gen:exceptions:01+01a' -> ['01', '01a']."""
+    if part.startswith('gen:exceptions:'):
+        return part.split(':', 2)[2].split('+')
+    if part.startswith('rules/'):
+        return [part[6:].split('-', 1)[0]]
+    return []
+
+
+def check_order(target, constraints=None):
+    """Every [before, after, reason] pair must hold where both modules are present."""
+    if constraints is None:
+        constraints = json.loads((SRC / 'targets.json').read_text(encoding='utf-8')).get('order_constraints', [])
+    pos = {}
+    for i, p in enumerate(target['parts']):
+        for m in module_ids(p):
+            pos[m] = i
+    for a, b, why in constraints:
+        if a in pos and b in pos and not pos[a] < pos[b]:
+            raise SystemExit('order constraint violated in %s: module %s must precede %s (%s)'
+                             % (target.get('output'), a, b, why))
+
+
 def render(target):
+    if target.get('kind', 'config') == 'config':
+        check_order(target)
     out = ''.join(render_part(p) for p in target['parts'])
     lint(out, target)
     return out.encode('utf-8')
@@ -68,11 +94,11 @@ def sha256(b):
     return hashlib.sha256(b).hexdigest()
 
 
-# Generators are registered by importing modules that use @generator.
-try:
-    import build_generators  # noqa: F401  (scripts/build_generators.py, optional)
-except ImportError:
-    pass
+# Generators are registered by scripts/build_generators.py via @generator. Make the
+# running module importable as `build` so the registry is shared when run as a script.
+sys.modules.setdefault('build', sys.modules[__name__])
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_generators  # noqa: E402,F401
 
 
 def main(argv=None):
@@ -104,5 +130,4 @@ def main(argv=None):
 
 
 if __name__ == '__main__':
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
     raise SystemExit(main())

@@ -196,3 +196,51 @@ def rules_of_text(text):
     assert not errs, errs
     return [Rule(i, it['kind'], it['value'], it['policy'], 'L%d' % it['line'], it['line'])
             for i, it in enumerate(items)]
+
+class ExceptionsTests(unittest.TestCase):
+    HEAD = '\t'.join(__import__('build_generators').EXC_COLS)
+
+    def _load(self, body):
+        import build_generators as G
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'exc.tsv'
+            p.write_text(self.HEAD + '\n' + body, encoding='utf-8')
+            return G.load_exceptions(p)
+
+    def test_valid_rows_and_render_roundtrip(self):
+        import build_generators as G
+        rows = G.load_exceptions()
+        self.assertTrue(any(r['kind'] == 'MODULE' for r in rows))
+        # every rule row carries purpose/evidence/added (validated by the loader)
+        self.assertTrue(all(r['evidence'] for r in rows if r['kind'] in G.RULE_KINDS))
+        txt = G.gen_exceptions('00')
+        self.assertTrue(txt.startswith('# 00 ') and txt.endswith('\n\n'))
+        self.assertTrue(G.gen_exceptions('01a').startswith('# Apple Account'))
+
+    def test_rejects_duplicates_and_missing_metadata(self):
+        row = '99\tDOMAIN\ta.example\tDIRECT\t\tfail\tp\t\tcommit x\tV0\n'
+        with self.assertRaises(SystemExit):
+            self._load(row + row)
+        with self.assertRaises(SystemExit):
+            self._load('99\tDOMAIN\ta.example\tDIRECT\t\tfail\tp\t\t\tV0\n')
+        with self.assertRaises(SystemExit):
+            self._load('99\tDOMAIN\ta.example\tALLOW\t\tfail\tp\t\tcommit x\tV0\n')
+        self.assertEqual(len(self._load(row)), 1)
+
+    def test_expectations_generated_from_exceptions(self):
+        exp = (ROOT / 'tools' / 'harness' / 'expectations.tsv').read_text()
+        self.assertIn('generated from src/exceptions.tsv', exp)
+        self.assertIn('account.apple.com\tDIRECT\tfail', exp)
+
+
+class OrderTests(unittest.TestCase):
+    def test_constraints_hold_for_all_targets(self):
+        for t in build.load_targets().values():
+            if t.get('kind', 'config') == 'config':
+                build.check_order(t)
+
+    def test_violation_detected(self):
+        t = {'output': 'x', 'parts': ['rules/11-a.list', 'rules/09-b.list']}
+        with self.assertRaises(SystemExit):
+            build.check_order(t, [['09', '11', 'steam']])
+        self.assertEqual(build.module_ids('gen:exceptions:01+01a'), ['01', '01a'])
