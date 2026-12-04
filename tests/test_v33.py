@@ -437,3 +437,35 @@ class ExpectationSeverityTests(unittest.TestCase):
         exp = (ROOT / 'tools' / 'harness' / 'expectations.tsv').read_text()
         row = [l for l in exp.splitlines() if l.startswith('mzstatic.com\t')][0].split('\t')
         self.assertEqual(row[2], 'fail')
+
+class ReviewFixTests7(unittest.TestCase):
+    _diff = ReviewFixTests5._diff
+
+    def test_overlapping_keywords_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN-KEYWORD,alpha,DIRECT\nDOMAIN-KEYWORD,beta,PROXY\nFINAL,REJECT\n',
+                             '[Rule]\nDOMAIN-KEYWORD,beta,PROXY\nDOMAIN-KEYWORD,alpha,DIRECT\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+        self.assertTrue(any('alphabeta' in c['host'] or 'betaalpha' in c['host'] for c in rep['details']))
+
+    def test_keyword_vs_suffix_reorder_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN-SUFFIX,example.com,DIRECT\nFINAL,PROXY\n',
+                             '[Rule]\nDOMAIN-SUFFIX,example.com,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
+
+
+class ExpectationMergeTests(unittest.TestCase):
+    def test_generated_rows_with_conflicting_levels_merge_to_fail(self):
+        import build_generators as G
+        rows = [('DOMAIN-SUFFIX', 'warn'), ('DOMAIN', 'fail')]
+        body = ''.join('99\t%s\texample.com\tDIRECT\t\t%s\tp\t\tcommit x\tV0\n' % (k, l) for k, l in rows)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'exc.tsv'
+            p.write_text('\t'.join(G.EXC_COLS) + '\n99\tMODULE\t99 test\t\t\t\tp\t\t\t\n' + body)
+            real = G.load_exceptions
+            G.load_exceptions = lambda path=None: real(p)
+            try:
+                text = G.gen_expectations('')
+            finally:
+                G.load_exceptions = real
+        lines = [l.split('\t') for l in text.splitlines() if l.startswith('example.com\t')]
+        self.assertEqual([(l[1], l[2]) for l in lines], [('DIRECT', 'fail')])
