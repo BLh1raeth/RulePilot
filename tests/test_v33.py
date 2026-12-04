@@ -434,3 +434,41 @@ class ReviewFixTestsPR3(unittest.TestCase):
         meta = json.loads((ROOT / 'src/rulesets/ads/upstream.json').read_text())
         self.assertEqual(blob, meta['upstream']['blob'])
         self.assertEqual(len(rules), 54989)
+
+class ReviewFixTests5(unittest.TestCase):
+    """Fifth Codex round on PR #1."""
+
+    def _diff(self, old_text, new_text, approved=None):
+        with tempfile.TemporaryDirectory() as d:
+            o, n = Path(d) / 'o.conf', Path(d) / 'n.conf'
+            o.write_text(old_text)
+            n.write_text(new_text)
+            args = ['diff', str(o), str(n), '--expect', '/nonexistent', '--cache', d, '--json', str(Path(d) / 'r.json')]
+            if approved:
+                (Path(d) / 'a.tsv').write_text(approved)
+                args += ['--approved', str(Path(d) / 'a.tsv')]
+            with redirect_stdout(io.StringIO()):
+                rc = cli.main(args)
+            return rc, json.loads((Path(d) / 'r.json').read_text())
+
+    def test_unsupported_rule_change_fails_gate(self):
+        base = '[Rule]\nUSER-AGENT,SyntheticClient*,%s\nFINAL,PROXY\n'
+        rc, rep = self._diff(base % 'DIRECT', base % 'REJECT')
+        self.assertEqual(rc, 1)
+        self.assertEqual(rep['details'][0]['host'], '!unsupported:user-agent,syntheticclient*')
+        rc, _ = self._diff(base % 'DIRECT', base % 'REJECT',
+                           '!unsupported:user-agent,syntheticclient*\tDIRECT\tREJECT\tsynthetic\n')
+        self.assertEqual(rc, 0)
+        rc, _ = self._diff(base % 'DIRECT', base % 'DIRECT')
+        self.assertEqual(rc, 0)
+
+    def test_unsupported_rule_move_detected(self):
+        rc, rep = self._diff('[Rule]\nUSER-AGENT,X*,DIRECT\nDOMAIN,a.example,REJECT\nFINAL,PROXY\n',
+                             '[Rule]\nDOMAIN,a.example,REJECT\nUSER-AGENT,X*,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
+
+    def test_ip_geoip_precedence_change_detected(self):
+        rc, rep = self._diff('[Rule]\nIP-CIDR,192.0.2.0/24,DIRECT,no-resolve\nGEOIP,CN,PROXY\nFINAL,REJECT\n',
+                             '[Rule]\nGEOIP,CN,PROXY\nIP-CIDR,192.0.2.0/24,DIRECT,no-resolve\nFINAL,REJECT\n')
+        self.assertEqual(rc, 1)
+        self.assertIn('@192.0.2.0#geo:CN', [c['host'] for c in rep['details']])

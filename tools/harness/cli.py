@@ -256,11 +256,12 @@ def _load(path, a, url_map, memo=None):
 
 def cmd_diff(a, url_map):
     memo = {}  # one snapshot of every remote set for both sides
-    old, oi, _ = _load(a.old, a, url_map, memo)
-    new, ni, _ = _load(a.new, a, url_map, memo)
+    old, oi, ou = _load(a.old, a, url_map, memo)
+    new, ni, nu = _load(a.new, a, url_map, memo)
     exp = [e['host'] for e in load_expect(a.expect)] if os.path.exists(a.expect) else []
     hosts = K.corpus_from([old, new], exp)
-    ch = K.policy_diff(old, new, hosts, K.load_approved(a.approved))
+    appr = K.load_approved(a.approved)
+    ch = K.policy_diff(old, new, hosts, appr) + K.unsupported_diff(old, ou, new, nu, appr)
     un = [c for c in ch if not c['approved']]
     rep = dict(old=a.old, new=a.new, corpus=len(hosts), rules_old=len(old), rules_new=len(new),
                changes=len(ch), approved=len(ch) - len(un), unapproved=len(un), details=ch)

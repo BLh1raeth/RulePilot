@@ -28,7 +28,12 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
                     nets.append(net)
             elif r.kind == 'GEOIP':
                 c.add('@geo:' + r.value.upper())
-    c.update(ip_partition_probes(nets))
+    ipp = ip_partition_probes(nets)
+    c.update(ipp)
+    # combined contexts: every IP probe also evaluated as being in each GEOIP country, so a
+    # reordering between IP-CIDR and GEOIP rules with different policies is visible
+    geos = sorted(x[5:] for x in c if x.startswith('@geo:'))
+    c.update('%s#geo:%s' % (p, cc) for p in ipp for cc in geos)
     c.update(h.lower() for h in expect_hosts)
     c.update(extra)
     return sorted(c)
@@ -52,11 +57,13 @@ def ip_partition_probes(nets):
 
 
 def probe(engine, item):
-    """item is a host, '@<ip>' (IP-only probe) or '@geo:<CC>' (GEOIP probe)."""
+    """item is a host, '@<ip>' (IP-only probe), '@geo:<CC>' (GEOIP probe) or
+    '@<ip>#geo:<CC>' (an address that is also in country CC)."""
     if item.startswith('@geo:'):
         return engine.match('geo-probe.invalid', country=item[5:])
     if item.startswith('@'):
-        return engine.match('ip-probe.invalid', ip=item[1:])
+        ip, _, cc = item[1:].partition('#geo:')
+        return engine.match('ip-probe.invalid', ip=ip, country=cc or None)
     return engine.match(item)
 
 
@@ -96,3 +103,47 @@ def policy_diff(old_rules, new_rules, hosts, approved_rules=()):
                                 new=b['policy'], new_rule=b['rule'].src if b['rule'] else None,
                                 approved=bool(ap), reason=ap['reason'] if ap else ''))
     return changes
+
+
+def _unsup_signature(rules, unsupported):
+    """(kind, value, policy, preceding supported rule) for every unsupported rule, in order."""
+    allr = sorted([(r.order, 0, r) for r in rules] + [(u.order, 1, u) for u in unsupported],
+                  key=lambda x: x[0])
+    sig, prev = [], None
+    for _, is_u, r in allr:
+        if is_u:
+            sig.append((r.kind, r.value, r.policy, prev))
+        else:
+            prev = '%s,%s,%s' % (r.kind, r.value, r.policy)
+    return sig
+
+
+def unsupported_diff(old_rules, old_unsup, new_rules, new_unsup, approved_rules=()):
+    """Rules the engine cannot simulate (USER-AGENT, URL-REGEX, ...) are compared
+    conservatively: any added, removed, policy-changed or moved one (its nearest preceding
+    simulated rule differs) is reported as a change of host '!unsupported:KIND,value'
+    with policies old/new or ABSENT. Approve with that exact pattern if intended."""
+    a, b = _unsup_signature(old_rules, old_unsup), _unsup_signature(new_rules, new_unsup)
+    if a == b:
+        return []
+    sa, sb = set(a), set(b)
+    out = []
+    for k, v, pol, prev in a:
+        if (k, v, pol, prev) not in sb:
+            out.append(('%s,%s' % (k, v), pol, prev))
+    gone = {x[0]: x for x in out}
+    changes = []
+    for k, v, pol, prev in b:
+        if (k, v, pol, prev) not in sa:
+            key = '%s,%s' % (k, v)
+            old = gone.pop(key, None)
+            changes.append((key, old[1] if old else 'ABSENT', pol,
+                            'moved/changed (after %s)' % prev if old else 'added (after %s)' % prev))
+    changes += [(key, pol, 'ABSENT', 'removed') for key, pol, prev in gone.values()]
+    res = []
+    for key, o, n, what in changes:
+        h = '!unsupported:' + key.lower()
+        ap = approved(h, o.upper(), n.upper(), approved_rules)
+        res.append(dict(host=h, old=o, old_rule=None, new=n, new_rule=what,
+                        approved=bool(ap), reason=ap['reason'] if ap else 'not simulated: review manually'))
+    return res
