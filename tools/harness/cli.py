@@ -261,7 +261,8 @@ def cmd_diff(a, url_map):
     exp = [e['host'] for e in load_expect(a.expect)] if os.path.exists(a.expect) else []
     hosts = K.corpus_from([old, new], exp)
     appr = K.load_approved(a.approved)
-    ch = K.policy_diff(old, new, hosts, appr) + K.unsupported_diff(old, ou, new, nu, appr)
+    ch = K.policy_diff(old, new, hosts, appr) + K.unsupported_diff(old, ou, new, nu, appr) \
+        + K.precedence_diff(old, new, appr)
     un = [c for c in ch if not c['approved']]
     rep = dict(old=a.old, new=a.new, corpus=len(hosts), rules_old=len(old), rules_new=len(new),
                changes=len(ch), approved=len(ch) - len(un), unapproved=len(un), details=ch)
