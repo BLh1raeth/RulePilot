@@ -18,9 +18,10 @@ class AuditTests(unittest.TestCase):
                 ('example.org','ua','IP-ASN,123,DIRECT','DIRECT','3'),
                 ('example.net','ua','FINAL,PROXY # node-b','PROXY','4'),
             ]
-            with sqlite3.connect(p) as db:
-                db.execute('CREATE TABLE logging(url,ua,result,type,created)')
-                db.executemany('INSERT INTO logging VALUES(?,?,?,?,?)',rows)
+            db=sqlite3.connect(p)
+            db.execute('CREATE TABLE logging(url,ua,result,type,created)')
+            db.executemany('INSERT INTO logging VALUES(?,?,?,?,?)',rows)
+            db.commit(); db.close()
             r=audit(p)
             self.assertEqual(r['raw'],5)
             self.assertEqual(r['unique_rows'],4)

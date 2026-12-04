@@ -1,0 +1,2 @@
+# host_or_.suffix	old	new	reason
+cdn.example.com	PROXY	DIRECT	synthetic approved change

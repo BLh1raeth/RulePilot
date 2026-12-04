@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, 'v3.3/**', canary]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build-reproducible
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild every target from src/ and compare bytes
+        run: python3 scripts/build.py --check
+      - name: Frozen baselines match their manifests
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, sys
+          bad = 0
+          for m in pathlib.Path('baseline').glob('*/manifest.json'):
+              man = json.loads(m.read_text())
+              got = hashlib.sha256((m.parent / 'RulePilot.conf').read_bytes()).hexdigest()
+              ok = got == man['file']['sha256']
+              bad += not ok
+              print(('OK ' if ok else 'BAD'), m.parent, got)
+          sys.exit(bad)
+          PY
+      - name: Privacy guard (no logs, databases, keys or certificates)
+        run: |
+          set -e
+          if git ls-files | grep -Ei '\.(db|sqlite3?|har|pcap|p12|pem|key|mobileconfig|log)$'; then
+            echo "::error::log, database, key or certificate file tracked"; exit 1; fi
+          if git grep -nIE 'ca-p12|ca-passphrase|^\[Proxy\]|vmess://|vless://|trojan://|\bss://|hysteria2?://' -- . ':!tests/**' ':!.github/**' ':!scripts/build.py' ':!scripts/validate.py' ':!AGENTS.md' ':!docs/**'; then
+            echo "::error::credential-like content tracked"; exit 1; fi
+
+  unit:
+    name: unit-tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -v
+
+  harness:
+    name: harness-check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static checks + expectations on every config target
+        run: |
+          set -e
+          for conf in $(python3 -c "import json;print(' '.join(t['output'] for t in json.load(open('src/targets.json'))['targets'].values() if t.get('kind','config')=='config'))"); do
+            echo "== $conf"
+            python3 -m tools.harness check "$conf" --map "$(cat src/local-url-prefix.txt 2>/dev/null || echo none)=." --max-examples 3
+          done
+
+  policy-diff:
+    name: policy-diff
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Policy diff vs frozen baseline (unapproved changes fail)
+        run: |
+          set -e
+          BASE=$(cat baseline/CURRENT)
+          for conf in $(python3 -c "import json;print(' '.join(t['output'] for t in json.load(open('src/targets.json'))['targets'].values() if t.get('kind','config')=='config'))"); do
+            echo "== baseline/$BASE -> $conf"
+            python3 -m tools.harness diff "baseline/$BASE/RulePilot.conf" "$conf" \
+              --approved baseline/approved-changes.tsv \
+              --map "$(cat src/local-url-prefix.txt 2>/dev/null || echo none)=."
+          done

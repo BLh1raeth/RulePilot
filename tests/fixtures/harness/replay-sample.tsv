@@ -1,0 +1,7 @@
+host	ip	observed	count
+ads.example.com		REJECT	3
+www.example.com		PROXY	5
+www.example.cn		PROXY	2
+https://x.example.cn/path?q=1		DIRECT	1
+ip-only.invalid	192.0.2.7	DIRECT	1
+unknown.example		

@@ -105,8 +105,11 @@ def parse_net(v):
 
 
 class Engine:
-    def __init__(self, rules):
+    def __init__(self, rules, unsupported=()):
+        """unsupported: rules the engine cannot evaluate (USER-AGENT, URL-REGEX, ...),
+        kept with their order so match() can report them as uncertain."""
         self.rules = rules
+        self.unsup = list(unsupported)
         self.exact, self.suffix, self.kw, self.nets, self.geo = {}, {}, [], [], []
         self.final = None
         for r in rules:
@@ -157,8 +160,18 @@ class Engine:
         best = min(cands, key=lambda r: r.order) if cands else None
         if best is None:
             best = self.final
-        pending = False
-        if not ip and not country:
-            lim = best.order if best else 1 << 60
-            pending = any(r.order < lim for r in self.geo) or any(r.order < lim for _, r in self.nets)
-        return dict(policy=best.policy if best else None, rule=best, pending=pending)
+        # pending: an IP-CIDR rule (no IP given) or a GEOIP rule (no country given) sits
+        # before the decision, so the real client may decide differently after DNS.
+        lim = best.order if best else 1 << 60
+        pending = (not ip and any(r.order < lim for _, r in self.nets)) or \
+                  (not country and any(r.order < lim for r in self.geo))
+        # uncertain: policies of rules before the decision that could not be evaluated
+        # (IP-CIDR without an IP, GEOIP without a country, unsupported rule types)
+        unc = set()
+        if not ip:
+            unc.update(r.policy for _, r in self.nets if r.order < lim)
+        if not country:
+            unc.update(r.policy for r in self.geo if r.order < lim)
+        unc.update(r.policy for r in self.unsup if r.order < lim)
+        return dict(policy=best.policy if best else None, rule=best, pending=pending,
+                    uncertain=sorted(unc))

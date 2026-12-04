@@ -1,0 +1,10 @@
+# 04 Apple / region-sensitive and private relay (routing, not a feature guarantee)
+DOMAIN,apple-relay.cloudflare.com,PROXY
+DOMAIN,apple-relay.fastly-edge.com,PROXY
+DOMAIN,apple-relay.apple.com,PROXY
+DOMAIN,cp4.cloudflare.com,PROXY
+DOMAIN,mask.icloud.com,PROXY
+DOMAIN,mask-h2.icloud.com,PROXY
+DOMAIN,mask-api.icloud.com,PROXY
+DOMAIN,gateway.icloud.com,PROXY
+
