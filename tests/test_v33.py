@@ -557,3 +557,36 @@ class ReviewFixTests8(unittest.TestCase):
         rc, _ = self._diff('[Rule]\nDOMAIN,ads.example,DIRECT\nDOMAIN-KEYWORD,ads,REJECT\nFINAL,PROXY\n',
                            '[Rule]\nDOMAIN-KEYWORD,ads,REJECT\nDOMAIN,ads.example,DIRECT\nFINAL,PROXY\n')
         self.assertEqual(rc, 1)
+
+
+class ReviewFixTests9(unittest.TestCase):
+    """Eighth Codex round on PR #1: added/removed IP rules and per-pair approvals."""
+    _diff = ReviewFixTests5._diff
+
+    def test_added_ip_rule_above_domain_rule_detected(self):
+        rc, rep = self._diff('[Rule]\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n',
+                             '[Rule]\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
+        self.assertTrue(any(c['host'].startswith('!precedence:ip-cidr,192.0.2.0/24|domain,service.example')
+                            for c in rep['details']))
+
+    def test_removed_ip_rule_above_domain_rule_detected(self):
+        rc, rep = self._diff('[Rule]\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n',
+                             '[Rule]\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n')
+        self.assertEqual(rc, 1)
+
+    def test_added_ip_rule_below_domain_rules_is_neutral(self):
+        rc, _ = self._diff('[Rule]\nDOMAIN,service.example,DIRECT\nFINAL,PROXY\n',
+                           '[Rule]\nDOMAIN,service.example,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,PROXY\n')
+        self.assertEqual(rc, 0)
+
+    def test_approval_is_per_domain_pair(self):
+        old = '[Rule]\nDOMAIN,a.example,DIRECT\nDOMAIN,b.example,DIRECT\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nFINAL,REJECT\n'
+        new = '[Rule]\nIP-CIDR,192.0.2.0/24,PROXY,no-resolve\nDOMAIN,a.example,DIRECT\nDOMAIN,b.example,DIRECT\nFINAL,REJECT\n'
+        one = '!precedence:ip-cidr,192.0.2.0/24|domain,a.example\tDIRECT\tPROXY\tsynthetic\n'
+        rc, rep = self._diff(old, new, one)
+        self.assertEqual(rc, 1)  # b.example is still unapproved
+        self.assertEqual([c['host'] for c in rep['details'] if not c['approved']],
+                         ['!precedence:ip-cidr,192.0.2.0/24|domain,b.example'])
+        rc, _ = self._diff(old, new, one + one.replace('a.example', 'b.example'))
+        self.assertEqual(rc, 0)
