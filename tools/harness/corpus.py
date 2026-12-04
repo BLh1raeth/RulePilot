@@ -9,7 +9,7 @@ EXTRA = ('gvt2.com', 'redirector.gvt2.com', 'beacons.gvt2.com', 'beacons2.gvt2.c
 def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
     """Every domain value in the expanded rules, a probe subdomain per suffix, a host
     per keyword, plus expectations and extra hosts."""
-    c = set()
+    c, nets = set(), []
     for rules in rule_lists:
         for r in rules:
             if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'):
@@ -25,14 +25,30 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
             elif r.kind in ('IP-CIDR', 'IP-CIDR6'):
                 net, _ = parse_net(r.value)
                 if net is not None:
-                    c.add('@' + str(net.network_address))
-                    if net.num_addresses > 1:
-                        c.add('@' + str(net.broadcast_address))
+                    nets.append(net)
             elif r.kind == 'GEOIP':
                 c.add('@geo:' + r.value.upper())
+    c.update(ip_partition_probes(nets))
     c.update(h.lower() for h in expect_hosts)
     c.update(extra)
     return sorted(c)
+
+
+def ip_partition_probes(nets):
+    """One probe per address interval induced by all networks: every network start and
+    the address after every network end. Membership in every network is constant inside
+    each interval, so any policy change for any address is visible at some probe."""
+    out = set()
+    for net in nets:
+        top = (1 << net.max_prefixlen) - 1
+        start, end = int(net.network_address), int(net.broadcast_address)
+        cls = type(net.network_address)
+        out.add('@' + str(cls(start)))
+        if end < top:
+            out.add('@' + str(cls(end + 1)))
+        if net.num_addresses > 1:
+            out.add('@' + str(cls(end)))  # keep the last address as a readable probe too
+    return out
 
 
 def probe(engine, item):

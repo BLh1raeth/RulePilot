@@ -366,3 +366,40 @@ class ReviewFixTests3(unittest.TestCase):
             f = io.StringIO()
             with redirect_stdout(f), self.assertRaises(SystemExit):
                 cli.main(['diff', str(c), str(c), '--expect', '/nonexistent', '--cache', d])
+
+
+class ReviewFixTests4(unittest.TestCase):
+    """Fourth Codex round on PR #1."""
+
+    def test_ip_interior_change_detected(self):
+        old = rules_of_text('[Rule]\nIP-CIDR,192.0.2.0/32,DIRECT,no-resolve\nIP-CIDR,192.0.2.255/32,DIRECT,no-resolve\n'
+                            'IP-CIDR,192.0.2.0/24,DIRECT,no-resolve\nFINAL,PROXY\n')
+        new = rules_of_text('[Rule]\nIP-CIDR,192.0.2.0/32,DIRECT,no-resolve\nIP-CIDR,192.0.2.255/32,DIRECT,no-resolve\n'
+                            'FINAL,PROXY\n')
+        hosts = K.corpus_from([old, new])
+        ch = [c['host'] for c in K.policy_diff(old, new, hosts)]
+        self.assertIn('@192.0.2.1', ch)
+
+    def test_unsupported_rule_makes_replay_indeterminate(self):
+        items, _ = parse_conf('[Rule]\nUSER-AGENT,SyntheticClient*,DIRECT\nFINAL,PROXY\n')
+        unsup = [Rule(0, 'USER-AGENT', 'SyntheticClient*', 'DIRECT', 'L2', 2)]
+        eng = Engine([Rule(1, 'FINAL', '', 'PROXY', 'L3', 3)], unsup)
+        rows = [dict(host='a.example', ip=None, observed='DIRECT', count=1, mode='rule'),
+                dict(host='b.example', ip=None, observed='REJECT', count=1, mode='rule'),
+                dict(host='c.example', ip=None, observed='PROXY', count=1, mode='rule')]
+        _, st = RP.replay(eng, rows, 'none')
+        self.assertEqual(st, {'indeterminate': 1, 'mismatch': 1, 'match': 1})
+
+    def test_cli_replay_collects_unsupported_rules(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d) / 'c.conf'
+            c.write_text('[Rule]\nUSER-AGENT,SyntheticClient*,DIRECT\nFINAL,PROXY\n')
+            log = Path(d) / 'log.tsv'
+            log.write_text('host\tobserved\na.example\tDIRECT\n')
+            out = Path(d) / 'r.json'
+            f = io.StringIO()
+            with redirect_stdout(f):
+                cli.main(['replay', str(c), str(log), '--json', str(out), '--cache', d])
+            st = json.loads(out.read_text())['stats']
+        self.assertEqual(st['unsupported_rules'], 1)
+        self.assertEqual(st['indeterminate'], 1)
