@@ -9,9 +9,13 @@ Accepted inputs (detected by extension / content):
 Only host names are read; URLs are reduced to host, nothing is uploaded or written
 unless --json is given. Never commit real logs (see AGENTS.md).
 
-Status per host: match / mismatch (conclusive), indeterminate (an IP-CIDR or GEOIP rule
-precedes the simulated decision and the log has no IP/country, e.g. GEOIP,CN before
-FINAL), no-observation, excluded-global (ROUTING global mode).
+Status per host:
+  match          observed policy == simulated policy
+  indeterminate  they differ, but a rule the simulation cannot evaluate precedes the decision
+                 and carries the observed policy (IP-CIDR without an IP, GEOIP without a
+                 country, e.g. GEOIP,CN,DIRECT before FINAL; USER-AGENT / URL-REGEX ...)
+  mismatch       they differ and no such rule could explain the observation
+  no-observation, excluded-global (ROUTING global mode)
 """
 import csv, datetime, ipaddress, sqlite3
 from pathlib import Path
@@ -118,12 +122,13 @@ def replay(engine, rows, time_granularity='day'):
             status = 'excluded-global'
         elif obs not in POL:
             status = 'no-observation'
-        elif m['pending']:
-            # an unresolved IP/GEOIP rule precedes the decision: the client may have
-            # matched it after DNS, so neither a match nor a mismatch is conclusive
-            status = 'indeterminate'
         elif obs == pred:
             status = 'match'
+        elif obs in m['uncertain']:
+            # a rule the simulation could not evaluate (IP-CIDR without IP, GEOIP without
+            # country, USER-AGENT/URL-REGEX...) precedes the decision and has the observed
+            # policy, so the client may legitimately have matched it
+            status = 'indeterminate'
         else:
             status = 'mismatch'
         stats[status] += n
