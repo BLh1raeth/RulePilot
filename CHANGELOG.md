@@ -1,5 +1,11 @@
 # Changelog
 
+## V3.2.9 preview — 2026-12-04
+- Correct two items misapplied in V3.2.8: the review answers referred to the chat decision list, not section 10 of the audit report.
+- Add exact `DOMAIN,beacons2.gvt2.com,REJECT` and `DOMAIN,beacons3.gvt2.com,REJECT` next to the existing beacons rules. Do not restore a broad `gvt2.com` suffix.
+- Remove the `DOMAIN-SUFFIX,yccdn.com,DIRECT` override so `yccdn.com` again matches AdvertisingLite REJECT. Wait for reported hostnames before any further change.
+- Keep Lufax exact DIRECT, `fengkongcloud.com` suffix DIRECT, and `log.zijieapi.com` DIRECT. DNS, IPv6, MITM and update-url are unchanged.
+
 ## V3.2.8 preview — 2026-12-04
 - Add exact `DOMAIN,an.facebook.com,REJECT` (Meta Audience Network). Keep `ads.facebook.com` on PROXY: it redirects to Meta for Business, not pure ad serving.
 - Add exact REJECT for `ads3-normal`, `ads3-normal-hl`, `ads5-normal`, `ads5-normal-hl` `.zijieapi.com` (v2fly fqnovel `@ads`), previously DIRECT via China-v2fly. `zijieapi.com` itself is unchanged. Leave `log.zijieapi.com` DIRECT.
