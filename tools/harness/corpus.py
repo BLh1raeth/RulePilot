@@ -10,6 +10,8 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
     """Every domain value in the expanded rules, a probe subdomain per suffix, a host
     per keyword, plus expectations and extra hosts."""
     c, nets = set(), []
+    # an unmasked probe label per suffix: never equal to any exact DOMAIN value in any config
+    exact = {r.value.lower().strip('.') for rules in rule_lists for r in rules if r.kind == 'DOMAIN'}
     for rules in rule_lists:
         for r in rules:
             if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'):
@@ -21,7 +23,11 @@ def corpus_from(rule_lists, expect_hosts=(), extra=EXTRA):
                     continue
                 c.add(v)
                 if r.kind == 'DOMAIN-SUFFIX':
-                    c.add('rp-probe.' + v)
+                    n, lab = 0, 'rp-probe'
+                    while lab + '.' + v in exact:  # masked by an exact rule: pick a free label
+                        n += 1
+                        lab = 'rp-probe-%d' % n
+                    c.add(lab + '.' + v)
             elif r.kind in ('IP-CIDR', 'IP-CIDR6'):
                 net, _ = parse_net(r.value)
                 if net is not None:
@@ -127,6 +133,14 @@ def unsupported_diff(old_rules, old_unsup, new_rules, new_unsup, approved_rules=
     if a == b:
         return []
     sa, sb = set(a), set(b)
+    if sa == sb and len(a) == len(b):
+        # same rules in the same gaps but a different relative order: overlapping patterns
+        # (e.g. USER-AGENT,Synthetic* vs USER-AGENT,*) may now decide differently
+        h = '!unsupported:order'
+        ap = approved(h, 'ORDER', 'REORDERED', approved_rules)
+        return [dict(host=h, old='ORDER', old_rule=None, new='REORDERED',
+                     new_rule='relative order of unsupported rules changed',
+                     approved=bool(ap), reason=ap['reason'] if ap else 'not simulated: review manually')]
     out = []
     for k, v, pol, prev in a:
         if (k, v, pol, prev) not in sb:
@@ -146,4 +160,67 @@ def unsupported_diff(old_rules, old_unsup, new_rules, new_unsup, approved_rules=
         ap = approved(h, o.upper(), n.upper(), approved_rules)
         res.append(dict(host=h, old=o, old_rule=None, new=n, new_rule=what,
                         approved=bool(ap), reason=ap['reason'] if ap else 'not simulated: review manually'))
+    return res
+
+
+def precedence_diff(old_rules, new_rules, approved_rules=(), max_report=50):
+    """Conservative check of relative order between domain-class rules (DOMAIN, SUFFIX,
+    KEYWORD) and IP-class rules (IP-CIDR, IP-CIDR6, GEOIP) that carry different policies.
+    A host that matches both kinds (a domain whose resolved address falls in the CIDR or
+    country) is decided by whichever comes first, a context the single-kind probes cannot
+    see. Any rule pair present in both configs whose relative order flipped is reported as
+    host '!precedence:<ip rule>|<domain rule>' (policies: ip-first -> domain-first)."""
+    def index(rules):
+        dom, ipc = {}, {}
+        for r in rules:
+            k = (r.kind, r.value.lower().strip('.'), r.policy)
+            if r.kind in ('DOMAIN', 'DOMAIN-SUFFIX', 'DOMAIN-KEYWORD'):
+                dom.setdefault(k, r.order)
+            elif r.kind in ('IP-CIDR', 'IP-CIDR6', 'GEOIP'):
+                ipc.setdefault(k, r.order)
+        return dom, ipc
+    do, io = index(old_rules)
+    dn, inn = index(new_rules)
+    eo, en = Engine(old_rules), Engine(new_rules)
+    cache = {}
+
+    def deciding(dk):
+        """True when the rule decides its own host in both configs (otherwise an earlier
+        rule already masks it and the plain single-kind probes show any real change)."""
+        if dk not in cache:
+            if dk[0] == 'DOMAIN-KEYWORD':
+                host = 'x' + dk[1] + 'x.example'
+            else:
+                host = dk[1]
+            ok = True
+            for e in (eo, en):
+                r = e.match(host)['rule']
+                ok = ok and r is not None and (r.kind, r.value.lower().strip('.'), r.policy) == dk
+            cache[dk] = ok
+        return cache[dk]
+
+    common_d = [(k, do[k], dn[k]) for k in do if k in dn]
+    res, total = [], 0
+    for ik, ipo in io.items():
+        if ik not in inn:
+            continue
+        ipn = inn[ik]
+        n = 0
+        for dk, po, pn in common_d:
+            if dk[2] == ik[2]:
+                continue
+            if (po < ipo) != (pn < ipn) and deciding(dk):
+                n += 1
+                if n == 1:
+                    first = dk
+        if n:
+            total += 1
+            if len(res) < max_report:
+                h = ('!precedence:%s,%s|%s,%s' % (ik[0], ik[1], first[0], first[1])).lower()
+                before_old = do[first] < ipo
+                old_p, new_p = (first[2], ik[2]) if before_old else (ik[2], first[2])
+                ap = approved(h, old_p, new_p, approved_rules)
+                res.append(dict(host=h, old=old_p, old_rule=None, new=new_p,
+                                new_rule='%d domain rules flipped order vs this IP/GEOIP rule' % n,
+                                approved=bool(ap), reason=ap['reason'] if ap else 'overlapping contexts: review'))
     return res
