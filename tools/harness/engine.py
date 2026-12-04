@@ -157,8 +157,9 @@ class Engine:
         best = min(cands, key=lambda r: r.order) if cands else None
         if best is None:
             best = self.final
-        pending = False
-        if not ip and not country:
-            lim = best.order if best else 1 << 60
-            pending = any(r.order < lim for r in self.geo) or any(r.order < lim for _, r in self.nets)
+        # pending: an IP-CIDR rule (no IP given) or a GEOIP rule (no country given) sits
+        # before the decision, so the real client may decide differently after DNS.
+        lim = best.order if best else 1 << 60
+        pending = (not ip and any(r.order < lim for _, r in self.nets)) or \
+                  (not country and any(r.order < lim for r in self.geo))
         return dict(policy=best.policy if best else None, rule=best, pending=pending)
