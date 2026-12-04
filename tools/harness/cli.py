@@ -24,9 +24,13 @@ def map_url(url, url_map):
     return url
 
 
-def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=None, memo=None):
+def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=None, memo=None,
+          unsupported=None):
     """memo: optional dict shared across calls so every URL is fetched once per run
-    (a diff then compares both configs against identical remote snapshots)."""
+    (a diff then compares both configs against identical remote snapshots).
+    unsupported: optional list that receives rules the engine cannot evaluate
+    (USER-AGENT, URL-REGEX, ...) with their position, so callers can treat decisions
+    after them as uncertain."""
     with open(conf_path, encoding='utf-8') as fh:
         text = fh.read()
     items, errs = parse_conf(text)
@@ -92,11 +96,17 @@ def build(conf_path, cache, offline, max_age, findings, remote_info, url_map=Non
             short = url.rsplit('/', 1)[-1]
             for kind, val, rl in ents:
                 if kind in UNSUPPORTED:
+                    if unsupported is not None:
+                        unsupported.append(Rule(order, kind, val, it['policy'], '%s#L%d' % (short, rl), rl, url))
+                        order += 1
                     continue
                 rules.append(Rule(order, kind, val, it['policy'], '%s#L%d' % (short, rl), rl, url))
                 order += 1
         elif k in UNSUPPORTED:
             findings.append(C.F('info', 'unsupported', '%s not simulated' % k, line=it['line']))
+            if unsupported is not None:
+                unsupported.append(Rule(order, k, it['value'], it['policy'], 'L%d' % it['line'], it['line']))
+                order += 1
         else:
             rules.append(Rule(order, k, it['value'], it['policy'], 'L%d' % it['line'],
                               it['line'], 'local', it['opts']))
@@ -234,20 +244,20 @@ def main(argv=None):
 
 
 def _load(path, a, url_map, memo=None):
-    findings, rinfo = [], []
-    _, rules = build(path, a.cache, a.offline, a.max_age, findings, rinfo, url_map, memo)
+    findings, rinfo, unsup = [], [], []
+    _, rules = build(path, a.cache, a.offline, a.max_age, findings, rinfo, url_map, memo, unsup)
     # any fail-level syntax or remote finding (unavailable, empty, malformed beyond the
     # threshold) makes the input incomplete: refuse to certify a diff or replay on it
     bad = [f for f in findings if f['level'] == 'fail' and (f['code'] == 'syntax' or f['code'].startswith('remote-'))]
     if bad:
         raise SystemExit('cannot evaluate %s: %s' % (path, '; '.join(f['msg'] for f in bad)))
-    return rules, rinfo
+    return rules, rinfo, unsup
 
 
 def cmd_diff(a, url_map):
     memo = {}  # one snapshot of every remote set for both sides
-    old, oi = _load(a.old, a, url_map, memo)
-    new, ni = _load(a.new, a, url_map, memo)
+    old, oi, _ = _load(a.old, a, url_map, memo)
+    new, ni, _ = _load(a.new, a, url_map, memo)
     exp = [e['host'] for e in load_expect(a.expect)] if os.path.exists(a.expect) else []
     hosts = K.corpus_from([old, new], exp)
     ch = K.policy_diff(old, new, hosts, K.load_approved(a.approved))
@@ -269,16 +279,20 @@ def cmd_diff(a, url_map):
 
 
 def cmd_replay(a, url_map):
-    rules, _ = _load(a.conf, a, url_map)
+    rules, _, unsup = _load(a.conf, a, url_map)
     info = {}
-    out, stats = RP.replay(Engine(rules), RP.read_log(a.log, info), a.segment_time)
+    out, stats = RP.replay(Engine(rules, unsup), RP.read_log(a.log, info), a.segment_time)
     stats.update(info)
+    stats['unsupported_rules'] = len(unsup)
     rep = dict(conf=a.conf, stats=stats, rows=out)
     if a.json:
         with (sys.stdout if a.json == '-' else open(a.json, 'w', encoding='utf-8')) as fh:
             fh.write(json.dumps(rep, indent=1, ensure_ascii=False) + '\n')
     if a.json != '-':
         print('replay %s: %s' % (a.conf, ', '.join('%s=%d' % kv for kv in sorted(stats.items()) if kv[0] != 'segments')))
+        if unsup:
+            print('  note: %d unsupported rules (USER-AGENT/URL-REGEX/...) are not simulated; a differing'
+                  ' observation that one of them could explain is counted as indeterminate' % len(unsup))
         for seg, c in stats.get('segments', {}).items():
             print('  segment %-28s %s' % (seg, ', '.join('%s=%d' % kv for kv in sorted(c.items()))))
         mm = [r for r in out if r['status'] == 'mismatch']
