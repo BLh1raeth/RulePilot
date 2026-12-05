@@ -52,6 +52,15 @@ module	kind	value	policy	expect	level	purpose	rationale	evidence	added
 01	DOMAIN	ads3-normal-hl.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
 01	DOMAIN	ads5-normal.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
 01	DOMAIN	ads5-normal-hl.zijieapi.com	REJECT		fail	ad-reject		commit 621e5e3; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+01	NOTE	V3.2.10: Pangle/穿山甲 ad SDK suffixes otherwise DIRECT via China-v2fly.				ad-reject			
+01	DOMAIN-SUFFIX	pangolin-sdk-toutiao.com	REJECT		fail	ad-reject		owner decision 2026-12-05	V3.2.10 2026-12-05
+01	DOMAIN-SUFFIX	pangolin-sdk-toutiao1.com	REJECT		fail	ad-reject		owner decision 2026-12-05	V3.2.10 2026-12-05
+01	NOTE	V3.2.10: Ocean Engine analytics host; exact only, oceanengine.com itself unchanged.				ad-reject			
+01	DOMAIN	analytics.oceanengine.com	REJECT		fail	ad-reject		owner decision 2026-12-05	V3.2.10 2026-12-05
+01	NOTE	V3.2.10: Menta and QuMeng (趣盟) ad SDKs. advlion.com itself unchanged; one documented callback host only.				ad-reject			
+01	DOMAIN-SUFFIX	mentamob.com	REJECT		fail	ad-reject		owner decision 2026-12-05	V3.2.10 2026-12-05
+01	DOMAIN-SUFFIX	yunxish.com	REJECT		fail	ad-reject		owner decision 2026-12-05	V3.2.10 2026-12-05
+01	DOMAIN	bj-td-menta-01-callback.advlion.com	REJECT		fail	ad-reject		owner decision 2026-12-05	V3.2.10 2026-12-05
 01	DOMAIN-SUFFIX	mads-fe.amazon.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
 01	DOMAIN-SUFFIX	marketingsolutions.yahoo.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
 01	DOMAIN-SUFFIX	metrics.mzstatic.com	REJECT		fail	ad-reject		commit d1beff7	V3.2 2026-12-01
@@ -81,6 +90,10 @@ module	kind	value	policy	expect	level	purpose	rationale	evidence	added
 01a	DOMAIN	p23-buy.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 7cef970	V3.2.4 2026-12-03
 01a	DOMAIN	entitlements.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 7cef970	V3.2.4 2026-12-03
 01a	DOMAIN	downloaddispatch.itunes.apple.com	DIRECT		fail	apple-store-direct		commit 7cef970	V3.2.4 2026-12-03
+01a	NOTE	V3.2.10: additional iTunes buy and media hosts, same family as p14-buy / p23-buy.				apple-store-direct			
+01a	DOMAIN	p54-buy.itunes.apple.com	DIRECT		fail	apple-store-direct		owner decision 2026-12-05	V3.2.10 2026-12-05
+01a	DOMAIN	hls.itunes.apple.com	DIRECT		fail	apple-store-direct		owner decision 2026-12-05	V3.2.10 2026-12-05
+01a	DOMAIN	ts.itunes.apple.com	DIRECT		fail	apple-store-direct		owner decision 2026-12-05	V3.2.10 2026-12-05
 01a	NOTE	Apple device validation / exact host				apple-device-direct			
 01a	DOMAIN	api.devicecheck.apple.com	DIRECT		fail	apple-device-direct		commit 84fdffe	V3.2.3 2026-12-01
 02	MODULE	02 Apple / certificates, updates, time				apple-system			
@@ -155,3 +168,10 @@ module	kind	value	policy	expect	level	purpose	rationale	evidence	added
 06	NOTE	V3.2.8: Shumei (数美) risk-control / captcha SDK. User chose compatibility over privacy.				business-compat			
 06	NOTE	Blocked only by AdvertisingLite DOMAIN-SET `.fengkongcloud.com` (list L5184); no local line.				business-compat			
 06	DOMAIN-SUFFIX	fengkongcloud.com	DIRECT		fail	business-compat		commit 05ba926; docs/audit/v3.2.8.md	V3.2.8 2026-12-04
+06	NOTE	V3.2.10: ecombdpage image/page CDN, companion of existing ecombdapi / ecombdimg DIRECT.				business-compat			
+06	DOMAIN-SUFFIX	ecombdpage.com	DIRECT		fail	business-compat		owner decision 2026-12-05	V3.2.10 2026-12-05
+06	NOTE	V3.2.10: Getui (个推) push SDK. Owner chose compatibility. Suffixes limited to Getui-owned domains, ahead of AdvertisingLite.				business-compat			
+06	DOMAIN-SUFFIX	getui.com	DIRECT		fail	business-compat		owner decision 2026-12-05	V3.2.10 2026-12-05
+06	DOMAIN-SUFFIX	getui.net	DIRECT		fail	business-compat		owner decision 2026-12-05	V3.2.10 2026-12-05
+06	DOMAIN-SUFFIX	gepush.com	DIRECT		fail	business-compat		owner decision 2026-12-05	V3.2.10 2026-12-05
+06	DOMAIN-SUFFIX	igexin.com	DIRECT		fail	business-compat		owner decision 2026-12-05	V3.2.10 2026-12-05

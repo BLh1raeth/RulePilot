@@ -1,6 +1,16 @@
 # Changelog
 
 
+## V3.2.10 preview — 2026-12-05
+- Add REJECT for Pangle/穿山甲 suffixes `pangolin-sdk-toutiao.com` and `pangolin-sdk-toutiao1.com`, and an exact REJECT for `analytics.oceanengine.com`. Leave `oceanengine.com` itself unchanged.
+- Add REJECT for Menta and QuMeng (趣盟) ad SDK suffixes `mentamob.com` and `yunxish.com`, plus an exact REJECT for `bj-td-menta-01-callback.advlion.com`. Leave `advlion.com` itself unchanged.
+- Add DIRECT for `ecombdpage.com` (companion of existing ecombdapi/ecombdimg DIRECT).
+- Add exact DIRECT for `p54-buy.itunes.apple.com`, `hls.itunes.apple.com` and `ts.itunes.apple.com`.
+- Add DIRECT suffixes for Getui-owned push domains `getui.com`, `getui.net`, `gepush.com` and `igexin.com`, ahead of AdvertisingLite. Owner chose compatibility for push delivery.
+- DNS, IPv6, MITM and the preview update-url are unchanged.
+
+
+
 ## V3.3 follow-up (license + remote pins, unreleased)
 - Add a CC BY-SA 4.0 `LICENSE` and record Johnshall attribution. Third-party remote lists keep their original licenses and are referenced by SHA-pinned URLs, not vendored.
 - Pin blackmatrix7 (archived) and poohyeban China-v2fly remote-set URLs to a content-verified commit SHA. Policy vs live unpinned lists at pin time: 0 changes. Preview/canary bytes change only in those URLs.

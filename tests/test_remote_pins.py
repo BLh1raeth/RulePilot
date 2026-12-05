@@ -119,3 +119,12 @@ class ValidateBodyTests(unittest.TestCase):
             B.fetch_bytes, B.latest_commit = real_fetch, real_latest
         self.assertEqual(moved, [])
         self.assertTrue(any('unusable' in e and 'empty' in e for e in errs), errs)
+
+
+class RewriteConfTests(unittest.TestCase):
+    def test_rewrite_conf_pins_branch_urls(self):
+        data = B.load_pins()
+        src = 'RULE-SET,https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/China/Sources/China-v2fly-Domain.list,DIRECT\n'
+        out = B.rewrite_conf_text(src, data)
+        self.assertIn('19e4bdad1caefe503c1bf247e44723f104ccf41f', out)
+        self.assertNotIn('/main/', out)
