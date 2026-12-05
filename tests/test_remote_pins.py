@@ -122,9 +122,29 @@ class ValidateBodyTests(unittest.TestCase):
 
 
 class RewriteConfTests(unittest.TestCase):
-    def test_rewrite_conf_pins_branch_urls(self):
-        data = B.load_pins()
-        src = 'RULE-SET,https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/China/Sources/China-v2fly-Domain.list,DIRECT\n'
-        out = B.rewrite_conf_text(src, data)
-        self.assertIn('19e4bdad1caefe503c1bf247e44723f104ccf41f', out)
+    MAN = ROOT / 'baseline' / 'v3.2.9' / 'manifest.json'
+    PINNED = 'https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/19e4bdad1caefe503c1bf247e44723f104ccf41f/rules/China/Sources/China-v2fly-Domain.list'
+    BRANCH = 'RULE-SET,https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/main/rules/China/Sources/China-v2fly-Domain.list,DIRECT\n'
+    ALREADY = 'RULE-SET,https://raw.githubusercontent.com/poohyeban/shadowrocket-rules/' + ('b'*40) + '/rules/China/Sources/China-v2fly-Domain.list,DIRECT\n'
+
+    def test_rewrite_conf_pins_branch_urls_from_manifest(self):
+        out = B.rewrite_conf_text(self.BRANCH, B.replacements_from_manifest(self.MAN))
+        self.assertIn(self.PINNED, out)
         self.assertNotIn('/main/', out)
+
+    def test_rewrite_conf_preserves_existing_sha(self):
+        out = B.rewrite_conf_text(self.ALREADY, B.replacements_from_manifest(self.MAN))
+        self.assertEqual(out, self.ALREADY)
+        self.assertNotIn('19e4bdad', out)
+
+    def test_rewrite_conf_ignores_pr_pin_bump_when_using_manifest(self):
+        # a candidate remote-pins.json with a different SHA must not be used for the baseline
+        data = B.load_pins()
+        for p in data['pins']:
+            if p['id'] == 'china-v2fly':
+                p['commit'] = 'c' * 40
+        from_pins = B.rewrite_conf_text(self.BRANCH, B.replacements_from_pins(data))
+        from_man = B.rewrite_conf_text(self.BRANCH, B.replacements_from_manifest(self.MAN))
+        self.assertIn('c' * 40, from_pins)
+        self.assertIn('19e4bdad1caefe503c1bf247e44723f104ccf41f', from_man)
+        self.assertNotIn('c' * 40, from_man)
