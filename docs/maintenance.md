@@ -62,13 +62,15 @@ python3 scripts/build.py --check   # 只校验：生成物与 src/ 不一致则�
 ```sh
 python3 -m unittest discover -s tests                       # 单元测试（离线、合成样例）
 python3 -m tools.harness check preview/RulePilot.conf       # 静态检查 + 期望（展开远程集）
-python3 -m tools.harness diff baseline/$(cat baseline/CURRENT)/RulePilot.conf preview/RulePilot.conf \
-    --approved baseline/approved-changes.tsv                # 策略差异门禁
+python3 scripts/bump_remote_pins.py --rewrite-conf baseline/$(cat baseline/CURRENT)/RulePilot.conf /tmp/baseline-pinned.conf
+python3 -m tools.harness diff /tmp/baseline-pinned.conf preview/RulePilot.conf \
+    --approved baseline/approved-changes.tsv                # 策略差异门禁（基线按固定 SHA 展开远程集）
 python3 -m tools.harness match preview/RulePilot.conf example.com
 python3 -m tools.harness replay preview/RulePilot.conf /本地/日志.tsv   # 仅本地，见第 6 节
 ```
 
 `diff` 的语料 = 新旧两份配置展开后（含远程集）的全部 DOMAIN/SUFFIX 值、每个 SUFFIX 的 `rp-probe.` 子域、每个 KEYWORD 的探针、每个 IP-CIDR 的网络/广播地址、GEOIP 国家探针、全部期望主机与固定附加主机。任何一个探针的策略变化且未列入 `approved-changes.tsv` 即失败。两份配置使用同一份远程集内容，因此 diff 只反映本仓库的改动。
+冻结基线文件仍保留当时的分支 URL；比较前用 `bump_remote_pins.py --rewrite-conf` 把其中尚未固定的分支 URL 改写为该基线 `manifest.json` 里记录的 `pinned_raw_url`（已有的 SHA 引用保持不变）。这样上游列表的日常变动、以及本 PR 对 `src/remote-pins.json` 的 bump，都不会被误算进基线一侧。
 
 GitHub Actions（`.github/workflows/ci.yml`）的 4 个必需检查：
 - `build-reproducible`：`build.py --check`、基线 sha256 与 manifest 一致、隐私扫描（禁止 db/log/证书/节点链接）。

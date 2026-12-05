@@ -11,7 +11,7 @@ Intelligent Shadowrocket Rule Management
 - 默认不启用 HTTPS 解密，不收集访问日志或节点凭据。
 
 ## 当前状态
-已发布 V3.2.9 公开测试版（尚非稳定版）。更正 V3.2.8 对审核答复的两处误读：为 beacons2/beacons3.gvt2.com 增加精确 REJECT，并撤回 yccdn.com 的直连覆盖（恢复 AdvertisingLite 拦截，待用户提供被拦主机后再处理）。陆金所、数美 fengkongcloud.com、log.zijieapi.com 保持直连。DNS、IPv6、MITM 未改。审计报告见 `docs/audit/v3.2.8.md`。实际业务效果待真机复测。
+已发布 V3.2.10 公开测试版（尚非稳定版）。在 V3.2.9 基础上增加：穿山甲 / 巨量引擎分析 / Menta / 趣盟广告 SDK 的拦截，ecombdpage 与部分 iTunes 主机直连，以及个推推送域名直连（兼容优先）。DNS、IPv6、MITM 未改。审计报告见 `docs/audit/v3.2.8.md`。实际业务效果待真机复测。
 
 ```
 https://raw.githubusercontent.com/BLh1raeth/RulePilot/main/preview/RulePilot.conf

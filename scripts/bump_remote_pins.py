@@ -6,6 +6,7 @@ Usage:
   python3 scripts/bump_remote_pins.py --bump             # update every bump:true pin that moved
   python3 scripts/bump_remote_pins.py --bump china-v2fly
   python3 scripts/bump_remote_pins.py --sync             # rewrite used_in files from json (no network)
+  python3 scripts/bump_remote_pins.py --rewrite-conf IN OUT  # rewrite third-party URLs in a config to pinned SHAs
 
 --check exit codes: 0 current, 1 error / local drift, 2 a bumpable pin has a newer tip.
 --bump  exit codes: 0 nothing to do or updated with 0 unapproved policy changes,
@@ -231,6 +232,63 @@ def run_diff(against, output='preview/RulePilot.conf'):
             cleanup()
 
 
+
+def replacements_from_pins(data):
+    return [(p['repo'], p['path'], pin_url(p)) for p in data['pins']]
+
+
+def replacements_from_manifest(path):
+    """Use the frozen baseline manifest so a PR that bumps src/remote-pins.json
+    cannot silently re-evaluate the baseline against the new list."""
+    man = json.loads(Path(path).read_text(encoding='utf-8'))
+    out = []
+    for r in man.get('remote_sets') or []:
+        u = r.get('upstream') or {}
+        repo, rel, pin = u.get('repo'), u.get('path'), u.get('pinned_raw_url')
+        if repo and rel and pin:
+            out.append((repo, rel, pin))
+    if not out:
+        raise SystemExit('%s has no upstream.pinned_raw_url entries' % path)
+    return out
+
+
+def rewrite_conf_text(text, replacements):
+    """Replace moving-branch (non-SHA) URLs with the provided pin. Existing
+    40-hex SHA references are left untouched."""
+    for repo, rel, pinned in replacements:
+        pat = re.compile(
+            r'https://raw\.githubusercontent\.com/'
+            + re.escape(repo) + r'/([^/]+)/'
+            + re.escape(rel)
+        )
+
+        def sub(m, pinned=pinned):
+            return m.group(0) if SHA_RE.match(m.group(1)) else pinned
+
+        text = pat.sub(sub, text)
+    return text
+
+
+def cmd_rewrite_conf(src, dst, manifest=None):
+    src_p, dst_p = Path(src), Path(dst)
+    if not manifest:
+        sibling = src_p.parent / 'manifest.json'
+        if sibling.is_file():
+            manifest = str(sibling)
+    if manifest:
+        reps = replacements_from_manifest(manifest)
+        origin = manifest
+    else:
+        reps = replacements_from_pins(load_pins())
+        origin = 'src/remote-pins.json'
+    raw = src_p.read_text(encoding='utf-8')
+    new = rewrite_conf_text(raw, reps)
+    dst_p.write_text(new, encoding='utf-8')
+    n = sum(1 for a, b in zip(raw.splitlines(), new.splitlines()) if a != b)
+    print('rewrote %s -> %s using %s (%d line(s) changed)' % (src, dst, origin, n))
+    return 0
+
+
 def cmd_sync(data):
     for p in data['pins']:
         apply_pin(p)
@@ -309,18 +367,26 @@ def main(argv=None):
     ap.add_argument('--bump', nargs='*', metavar='ID',
                     help='bump all moved bumpable pins, or only the given ids')
     ap.add_argument('--sync', action='store_true', help='rewrite used_in files from json (no network)')
+    ap.add_argument('--rewrite-conf', nargs=2, metavar=('IN','OUT'),
+                    help='rewrite moving-branch remote URLs in a config to pinned SHAs (no network)')
+    ap.add_argument('--from-manifest', metavar='FILE',
+                    help='with --rewrite-conf, use this baseline manifest (default: sibling manifest.json)')
     ap.add_argument('--offline', action='store_true', help='with --check, skip network')
     ap.add_argument('--against', default='git:HEAD:preview/RulePilot.conf',
                     help='policy-diff baseline: path, or git:REV:path (default git:HEAD:preview/RulePilot.conf)')
     args = ap.parse_args(argv)
-    modes = sum([bool(args.check), args.bump is not None, bool(args.sync)])
+    modes = sum([bool(args.check), args.bump is not None, bool(args.sync), args.rewrite_conf is not None])
     if modes != 1:
-        ap.error('exactly one of --check, --bump, --sync is required')
+        ap.error('exactly one of --check, --bump, --sync, --rewrite-conf is required')
     if args.offline and not args.check:
         ap.error('--offline only applies to --check')
+    if args.from_manifest and not args.rewrite_conf:
+        ap.error('--from-manifest only applies to --rewrite-conf')
     data = load_pins()
     if args.sync:
         return cmd_sync(data)
+    if args.rewrite_conf:
+        return cmd_rewrite_conf(args.rewrite_conf[0], args.rewrite_conf[1], manifest=args.from_manifest)
     if args.check:
         return cmd_check(data, offline=args.offline)
     return cmd_bump(data, only=args.bump or None, against=args.against)

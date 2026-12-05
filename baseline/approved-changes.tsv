@@ -1,3 +1,17 @@
 # host_or_.suffix	old	new	reason
 # Policy changes approved for the current PR relative to the frozen baseline.
 # Empty = zero policy change allowed. Clear this file when a new baseline is frozen.
+.pangolin-sdk-toutiao.com	DIRECT	REJECT	V3.2.10: Pangle/穿山甲 ad SDK; owner approved
+.pangolin-sdk-toutiao1.com	DIRECT	REJECT	V3.2.10: Pangle/穿山甲 ad SDK; owner approved
+analytics.oceanengine.com	DIRECT	REJECT	V3.2.10: Ocean Engine analytics host, exact only; owner approved
+.mentamob.com	PROXY	REJECT	V3.2.10: Menta ad SDK; owner approved
+.yunxish.com	PROXY	REJECT	V3.2.10: QuMeng (趣盟) ad SDK; owner approved
+bj-td-menta-01-callback.advlion.com	PROXY	REJECT	V3.2.10: documented Menta callback host only; owner approved
+.ecombdpage.com	PROXY	DIRECT	V3.2.10: companion of ecombdapi/ecombdimg DIRECT; owner approved
+p54-buy.itunes.apple.com	PROXY	DIRECT	V3.2.10: same iTunes buy family as p14-buy/p23-buy; owner approved
+hls.itunes.apple.com	PROXY	DIRECT	V3.2.10: Apple media host; owner approved
+ts.itunes.apple.com	PROXY	DIRECT	V3.2.10: Apple media host; owner approved
+.getui.com	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
+.getui.net	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
+.gepush.com	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
+.igexin.com	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility

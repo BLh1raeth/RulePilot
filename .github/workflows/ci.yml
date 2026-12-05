@@ -92,9 +92,13 @@ jobs:
           set -e
           BASE=$(cat baseline/CURRENT)
           MAPS=$(python3 scripts/check_pins.py --maps)
+          # Evaluate the frozen baseline against the remotes recorded in its manifest
+          # (not src/remote-pins.json, which a bump PR may change). Only historical
+          # branch URLs are rewritten; existing SHA references are left intact.
+          python3 scripts/bump_remote_pins.py --rewrite-conf "baseline/$BASE/RulePilot.conf" /tmp/baseline-pinned.conf --from-manifest "baseline/$BASE/manifest.json"
           for conf in $(python3 -c "import json;print(' '.join(t['output'] for t in json.load(open('src/targets.json'))['targets'].values() if t.get('kind','config')=='config'))"); do
-            echo "== baseline/$BASE -> $conf"
-            python3 -m tools.harness diff "baseline/$BASE/RulePilot.conf" "$conf" \
+            echo "== baseline/$BASE (pinned remotes) -> $conf"
+            python3 -m tools.harness diff /tmp/baseline-pinned.conf "$conf" \
               --approved baseline/approved-changes.tsv \
               $MAPS
           done
