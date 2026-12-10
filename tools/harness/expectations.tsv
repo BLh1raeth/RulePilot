@@ -254,82 +254,84 @@ downloaddispatch.itunes.apple.com	DIRECT	fail	exceptions.tsv:92 apple-store-dire
 p54-buy.itunes.apple.com	DIRECT	fail	exceptions.tsv:94 apple-store-direct
 hls.itunes.apple.com	DIRECT	fail	exceptions.tsv:95 apple-store-direct
 ts.itunes.apple.com	DIRECT	fail	exceptions.tsv:96 apple-store-direct
-api.devicecheck.apple.com	DIRECT	fail	exceptions.tsv:98 apple-device-direct
-xp.apple.com	DIRECT	fail	exceptions.tsv:100 apple-system
-ocsp2.apple.com	DIRECT	fail	exceptions.tsv:101 apple-system
-mzstorekit.itunes.apple.com	DIRECT	fail	exceptions.tsv:102 apple-system
-inappcheck.itunes.apple.com	DIRECT	fail	exceptions.tsv:103 apple-system
-sandbox.itunes.apple.com	DIRECT	fail	exceptions.tsv:104 apple-system
-ocsp.apple.com	DIRECT	fail	exceptions.tsv:105 apple-system
-valid.apple.com	DIRECT	fail	exceptions.tsv:106 apple-system
-ppq.apple.com	DIRECT	fail	exceptions.tsv:107 apple-system
-mesu.apple.com	DIRECT	fail	exceptions.tsv:108 apple-system
-gdmf.apple.com	DIRECT	fail	exceptions.tsv:109 apple-system
-swscan.apple.com	DIRECT	fail	exceptions.tsv:110 apple-system
-swcdn.apple.com	DIRECT	fail	exceptions.tsv:111 apple-system
-swdist.apple.com	DIRECT	fail	exceptions.tsv:112 apple-system
-gs-loc-cn.apple.com	DIRECT	fail	exceptions.tsv:113 apple-system
-gspe19-cn.ls-apple.com.akadns.net	DIRECT	fail	exceptions.tsv:114 apple-system
-mesu-china.apple.com.akadns.net	DIRECT	fail	exceptions.tsv:115 apple-system
-support-china.apple-support.akadns.net	DIRECT	fail	exceptions.tsv:116 apple-system
-ocsp-lb.apple.com.akadns.net	DIRECT	fail	exceptions.tsv:117 apple-system
-ocsp.digicert.cn	DIRECT	fail	exceptions.tsv:118 apple-system
-ocsp.digicert.com	DIRECT	fail	exceptions.tsv:119 apple-system
-app-site-association.cdn-apple.com	DIRECT	fail	exceptions.tsv:120 apple-system
-updates.cdn-apple.com	DIRECT	fail	exceptions.tsv:121 apple-system
-cacerts.digicert.cn	DIRECT	fail	exceptions.tsv:122 apple-system
-configuration.apple.com	DIRECT	fail	exceptions.tsv:123 apple-system
-time.apple.com	DIRECT	fail	exceptions.tsv:124 apple-system
-time-ios.apple.com	DIRECT	fail	exceptions.tsv:125 apple-system
-weatherkit.apple.com	DIRECT	fail	exceptions.tsv:126 apple-system
-amp-api.sandbox.apple.com	DIRECT	fail	exceptions.tsv:127 apple-system
-register-development.appattest.apple.com	DIRECT	fail	exceptions.tsv:128 apple-system
-bag.itunes.apple.com	DIRECT	fail	exceptions.tsv:130 apple-store
-fpinit.itunes.apple.com	DIRECT	fail	exceptions.tsv:131 apple-store
-amp-api-edge.apps.apple.com	DIRECT	fail	exceptions.tsv:132 apple-store
-init.itunes.apple.com	DIRECT	fail	exceptions.tsv:133 apple-store
-icloud.com.cn	DIRECT	fail	exceptions.tsv:134 apple-store
-rp-probe.icloud.com.cn	DIRECT	fail	exceptions.tsv:134 apple-store (suffix probe)
-apple.com.cn	DIRECT	fail	exceptions.tsv:135 apple-store
-rp-probe.apple.com.cn	DIRECT	fail	exceptions.tsv:135 apple-store (suffix probe)
-rp-probe.mzstatic.com	DIRECT	fail	exceptions.tsv:136 apple-store (suffix probe)
-apple-relay.cloudflare.com	PROXY	fail	exceptions.tsv:138 apple-region-proxy
-apple-relay.fastly-edge.com	PROXY	fail	exceptions.tsv:139 apple-region-proxy
-apple-relay.apple.com	PROXY	fail	exceptions.tsv:140 apple-region-proxy
-cp4.cloudflare.com	PROXY	fail	exceptions.tsv:141 apple-region-proxy
-mask.icloud.com	PROXY	fail	exceptions.tsv:142 apple-region-proxy
-mask-h2.icloud.com	PROXY	fail	exceptions.tsv:143 apple-region-proxy
-mask-api.icloud.com	PROXY	fail	exceptions.tsv:144 apple-region-proxy
-gateway.icloud.com	PROXY	fail	exceptions.tsv:145 apple-region-proxy
-dnscheck.tools	PROXY	fail	exceptions.tsv:147 diagnostics-proxy
-rp-probe.dnscheck.tools	PROXY	fail	exceptions.tsv:147 diagnostics-proxy (suffix probe)
-browserleaks.com	PROXY	fail	exceptions.tsv:148 diagnostics-proxy
-rp-probe.browserleaks.com	PROXY	fail	exceptions.tsv:148 diagnostics-proxy (suffix probe)
-icanhazip.com	PROXY	fail	exceptions.tsv:149 diagnostics-proxy
-rp-probe.icanhazip.com	PROXY	fail	exceptions.tsv:149 diagnostics-proxy (suffix probe)
-ipify.org	PROXY	fail	exceptions.tsv:150 diagnostics-proxy
-rp-probe.ipify.org	PROXY	fail	exceptions.tsv:150 diagnostics-proxy (suffix probe)
-ipapi.co	PROXY	fail	exceptions.tsv:151 diagnostics-proxy
-rp-probe.ipapi.co	PROXY	fail	exceptions.tsv:151 diagnostics-proxy (suffix probe)
-lf3-effectcdn-tos.byteeffecttos.com	DIRECT	fail	exceptions.tsv:154 business-compat
-api5-hl.qishui.com	DIRECT	fail	exceptions.tsv:155 business-compat
-api.youpin898.com	DIRECT	fail	exceptions.tsv:156 business-compat
-pic.youpinimg.com	DIRECT	fail	exceptions.tsv:157 business-compat
-pic-bak1.youpinimg.com	DIRECT	fail	exceptions.tsv:158 business-compat
-api.c5game.com	DIRECT	fail	exceptions.tsv:159 business-compat
-imgheybox.max-c.com	DIRECT	fail	exceptions.tsv:160 business-compat
-img.zbt.com	DIRECT	fail	exceptions.tsv:161 business-compat
-resources.zbt.com	DIRECT	fail	exceptions.tsv:162 business-compat
-jstatic.3.cn	DIRECT	fail	exceptions.tsv:163 business-compat
-perfops.byte-test.com	DIRECT	fail	exceptions.tsv:164 business-compat
-rp-probe.fengkongcloud.com	DIRECT	fail	exceptions.tsv:170 business-compat (suffix probe)
-ecombdpage.com	DIRECT	fail	exceptions.tsv:172 business-compat
-rp-probe.ecombdpage.com	DIRECT	fail	exceptions.tsv:172 business-compat (suffix probe)
-getui.com	DIRECT	fail	exceptions.tsv:174 business-compat
-rp-probe.getui.com	DIRECT	fail	exceptions.tsv:174 business-compat (suffix probe)
-getui.net	DIRECT	fail	exceptions.tsv:175 business-compat
-rp-probe.getui.net	DIRECT	fail	exceptions.tsv:175 business-compat (suffix probe)
-gepush.com	DIRECT	fail	exceptions.tsv:176 business-compat
-rp-probe.gepush.com	DIRECT	fail	exceptions.tsv:176 business-compat (suffix probe)
-igexin.com	DIRECT	fail	exceptions.tsv:177 business-compat
-rp-probe.igexin.com	DIRECT	fail	exceptions.tsv:177 business-compat (suffix probe)
+amp-api.podcasts.apple.com	DIRECT	fail	exceptions.tsv:98 apple-podcasts-direct
+podcasts.itunes.apple.com	DIRECT	fail	exceptions.tsv:99 apple-podcasts-direct
+api.devicecheck.apple.com	DIRECT	fail	exceptions.tsv:101 apple-device-direct
+xp.apple.com	DIRECT	fail	exceptions.tsv:103 apple-system
+ocsp2.apple.com	DIRECT	fail	exceptions.tsv:104 apple-system
+mzstorekit.itunes.apple.com	DIRECT	fail	exceptions.tsv:105 apple-system
+inappcheck.itunes.apple.com	DIRECT	fail	exceptions.tsv:106 apple-system
+sandbox.itunes.apple.com	DIRECT	fail	exceptions.tsv:107 apple-system
+ocsp.apple.com	DIRECT	fail	exceptions.tsv:108 apple-system
+valid.apple.com	DIRECT	fail	exceptions.tsv:109 apple-system
+ppq.apple.com	DIRECT	fail	exceptions.tsv:110 apple-system
+mesu.apple.com	DIRECT	fail	exceptions.tsv:111 apple-system
+gdmf.apple.com	DIRECT	fail	exceptions.tsv:112 apple-system
+swscan.apple.com	DIRECT	fail	exceptions.tsv:113 apple-system
+swcdn.apple.com	DIRECT	fail	exceptions.tsv:114 apple-system
+swdist.apple.com	DIRECT	fail	exceptions.tsv:115 apple-system
+gs-loc-cn.apple.com	DIRECT	fail	exceptions.tsv:116 apple-system
+gspe19-cn.ls-apple.com.akadns.net	DIRECT	fail	exceptions.tsv:117 apple-system
+mesu-china.apple.com.akadns.net	DIRECT	fail	exceptions.tsv:118 apple-system
+support-china.apple-support.akadns.net	DIRECT	fail	exceptions.tsv:119 apple-system
+ocsp-lb.apple.com.akadns.net	DIRECT	fail	exceptions.tsv:120 apple-system
+ocsp.digicert.cn	DIRECT	fail	exceptions.tsv:121 apple-system
+ocsp.digicert.com	DIRECT	fail	exceptions.tsv:122 apple-system
+app-site-association.cdn-apple.com	DIRECT	fail	exceptions.tsv:123 apple-system
+updates.cdn-apple.com	DIRECT	fail	exceptions.tsv:124 apple-system
+cacerts.digicert.cn	DIRECT	fail	exceptions.tsv:125 apple-system
+configuration.apple.com	DIRECT	fail	exceptions.tsv:126 apple-system
+time.apple.com	DIRECT	fail	exceptions.tsv:127 apple-system
+time-ios.apple.com	DIRECT	fail	exceptions.tsv:128 apple-system
+weatherkit.apple.com	DIRECT	fail	exceptions.tsv:129 apple-system
+amp-api.sandbox.apple.com	DIRECT	fail	exceptions.tsv:130 apple-system
+register-development.appattest.apple.com	DIRECT	fail	exceptions.tsv:131 apple-system
+bag.itunes.apple.com	DIRECT	fail	exceptions.tsv:133 apple-store
+fpinit.itunes.apple.com	DIRECT	fail	exceptions.tsv:134 apple-store
+amp-api-edge.apps.apple.com	DIRECT	fail	exceptions.tsv:135 apple-store
+init.itunes.apple.com	DIRECT	fail	exceptions.tsv:136 apple-store
+icloud.com.cn	DIRECT	fail	exceptions.tsv:137 apple-store
+rp-probe.icloud.com.cn	DIRECT	fail	exceptions.tsv:137 apple-store (suffix probe)
+apple.com.cn	DIRECT	fail	exceptions.tsv:138 apple-store
+rp-probe.apple.com.cn	DIRECT	fail	exceptions.tsv:138 apple-store (suffix probe)
+rp-probe.mzstatic.com	DIRECT	fail	exceptions.tsv:139 apple-store (suffix probe)
+apple-relay.cloudflare.com	PROXY	fail	exceptions.tsv:141 apple-region-proxy
+apple-relay.fastly-edge.com	PROXY	fail	exceptions.tsv:142 apple-region-proxy
+apple-relay.apple.com	PROXY	fail	exceptions.tsv:143 apple-region-proxy
+cp4.cloudflare.com	PROXY	fail	exceptions.tsv:144 apple-region-proxy
+mask.icloud.com	PROXY	fail	exceptions.tsv:145 apple-region-proxy
+mask-h2.icloud.com	PROXY	fail	exceptions.tsv:146 apple-region-proxy
+mask-api.icloud.com	PROXY	fail	exceptions.tsv:147 apple-region-proxy
+gateway.icloud.com	PROXY	fail	exceptions.tsv:148 apple-region-proxy
+dnscheck.tools	PROXY	fail	exceptions.tsv:150 diagnostics-proxy
+rp-probe.dnscheck.tools	PROXY	fail	exceptions.tsv:150 diagnostics-proxy (suffix probe)
+browserleaks.com	PROXY	fail	exceptions.tsv:151 diagnostics-proxy
+rp-probe.browserleaks.com	PROXY	fail	exceptions.tsv:151 diagnostics-proxy (suffix probe)
+icanhazip.com	PROXY	fail	exceptions.tsv:152 diagnostics-proxy
+rp-probe.icanhazip.com	PROXY	fail	exceptions.tsv:152 diagnostics-proxy (suffix probe)
+ipify.org	PROXY	fail	exceptions.tsv:153 diagnostics-proxy
+rp-probe.ipify.org	PROXY	fail	exceptions.tsv:153 diagnostics-proxy (suffix probe)
+ipapi.co	PROXY	fail	exceptions.tsv:154 diagnostics-proxy
+rp-probe.ipapi.co	PROXY	fail	exceptions.tsv:154 diagnostics-proxy (suffix probe)
+lf3-effectcdn-tos.byteeffecttos.com	DIRECT	fail	exceptions.tsv:157 business-compat
+api5-hl.qishui.com	DIRECT	fail	exceptions.tsv:158 business-compat
+api.youpin898.com	DIRECT	fail	exceptions.tsv:159 business-compat
+pic.youpinimg.com	DIRECT	fail	exceptions.tsv:160 business-compat
+pic-bak1.youpinimg.com	DIRECT	fail	exceptions.tsv:161 business-compat
+api.c5game.com	DIRECT	fail	exceptions.tsv:162 business-compat
+imgheybox.max-c.com	DIRECT	fail	exceptions.tsv:163 business-compat
+img.zbt.com	DIRECT	fail	exceptions.tsv:164 business-compat
+resources.zbt.com	DIRECT	fail	exceptions.tsv:165 business-compat
+jstatic.3.cn	DIRECT	fail	exceptions.tsv:166 business-compat
+perfops.byte-test.com	DIRECT	fail	exceptions.tsv:167 business-compat
+rp-probe.fengkongcloud.com	DIRECT	fail	exceptions.tsv:173 business-compat (suffix probe)
+ecombdpage.com	DIRECT	fail	exceptions.tsv:175 business-compat
+rp-probe.ecombdpage.com	DIRECT	fail	exceptions.tsv:175 business-compat (suffix probe)
+getui.com	DIRECT	fail	exceptions.tsv:177 business-compat
+rp-probe.getui.com	DIRECT	fail	exceptions.tsv:177 business-compat (suffix probe)
+getui.net	DIRECT	fail	exceptions.tsv:178 business-compat
+rp-probe.getui.net	DIRECT	fail	exceptions.tsv:178 business-compat (suffix probe)
+gepush.com	DIRECT	fail	exceptions.tsv:179 business-compat
+rp-probe.gepush.com	DIRECT	fail	exceptions.tsv:179 business-compat (suffix probe)
+igexin.com	DIRECT	fail	exceptions.tsv:180 business-compat
+rp-probe.igexin.com	DIRECT	fail	exceptions.tsv:180 business-compat (suffix probe)

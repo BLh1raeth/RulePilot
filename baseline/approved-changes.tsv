@@ -15,3 +15,5 @@ ts.itunes.apple.com	PROXY	DIRECT	V3.2.10: Apple media host; owner approved
 .getui.net	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
 .gepush.com	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
 .igexin.com	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
+amp-api.podcasts.apple.com	PROXY	DIRECT	V3.2.11: Apple Podcasts catalog/API host, exact only; pending owner review
+podcasts.itunes.apple.com	PROXY	DIRECT	V3.2.11: legacy Apple Podcasts host, exact only; pending owner review
