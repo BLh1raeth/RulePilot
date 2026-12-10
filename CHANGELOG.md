@@ -1,6 +1,12 @@
 # Changelog
 
 
+## V3.2.11 preview — 2026-12-11 (owner approved)
+- Add exact DIRECT for the Apple Podcasts hosts `amp-api.podcasts.apple.com` and `podcasts.itunes.apple.com` (module 01a, next to the existing Apple exceptions). Both previously fell through to FINAL,PROXY.
+- Episode audio hosted by third-party publishers (for example overseas CDNs, or Chinese podcast hosts served from overseas CDNs) is unchanged and keeps its existing routing.
+- DNS, IPv6, MITM and the preview update-url are unchanged.
+
+
 ## V3.2.10 preview — 2026-12-05
 - Add REJECT for Pangle/穿山甲 suffixes `pangolin-sdk-toutiao.com` and `pangolin-sdk-toutiao1.com`, and an exact REJECT for `analytics.oceanengine.com`. Leave `oceanengine.com` itself unchanged.
 - Add REJECT for Menta and QuMeng (趣盟) ad SDK suffixes `mentamob.com` and `yunxish.com`, plus an exact REJECT for `bj-td-menta-01-callback.advlion.com`. Leave `advlion.com` itself unchanged.
