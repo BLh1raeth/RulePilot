@@ -1,7 +1,7 @@
 # Changelog
 
 
-## V3.2.11 preview — 2026-12-11 (pending owner review)
+## V3.2.11 preview — 2026-12-11 (owner approved)
 - Add exact DIRECT for the Apple Podcasts hosts `amp-api.podcasts.apple.com` and `podcasts.itunes.apple.com` (module 01a, next to the existing Apple exceptions). Both previously fell through to FINAL,PROXY.
 - Episode audio hosted by third-party publishers (for example overseas CDNs, or Chinese podcast hosts served from overseas CDNs) is unchanged and keeps its existing routing.
 - DNS, IPv6, MITM and the preview update-url are unchanged.

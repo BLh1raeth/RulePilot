@@ -95,8 +95,8 @@ module	kind	value	policy	expect	level	purpose	rationale	evidence	added
 01a	DOMAIN	hls.itunes.apple.com	DIRECT		fail	apple-store-direct		owner decision 2026-12-05	V3.2.10 2026-12-05
 01a	DOMAIN	ts.itunes.apple.com	DIRECT		fail	apple-store-direct		owner decision 2026-12-05	V3.2.10 2026-12-05
 01a	NOTE	V3.2.11: Apple Podcasts. amp-api.podcasts.apple.com is the Podcasts catalog/API host; podcasts.itunes.apple.com is the legacy Podcasts host. Exact hosts only; podcast episode audio stays on the publisher's own CDN rules.				apple-podcasts-direct			
-01a	DOMAIN	amp-api.podcasts.apple.com	DIRECT		fail	apple-podcasts-direct		log observation 2026-12-11, pending owner review	V3.2.11 2026-12-11
-01a	DOMAIN	podcasts.itunes.apple.com	DIRECT		fail	apple-podcasts-direct		log observation 2026-12-11, pending owner review	V3.2.11 2026-12-11
+01a	DOMAIN	amp-api.podcasts.apple.com	DIRECT		fail	apple-podcasts-direct		log observation 2026-12-11, owner approved	V3.2.11 2026-12-11
+01a	DOMAIN	podcasts.itunes.apple.com	DIRECT		fail	apple-podcasts-direct		log observation 2026-12-11, owner approved	V3.2.11 2026-12-11
 01a	NOTE	Apple device validation / exact host				apple-device-direct			
 01a	DOMAIN	api.devicecheck.apple.com	DIRECT		fail	apple-device-direct		commit 84fdffe	V3.2.3 2026-12-01
 02	MODULE	02 Apple / certificates, updates, time				apple-system			
