@@ -122,17 +122,17 @@
       "repo": "poohyeban/shadowrocket-rules",
       "branch": "main",
       "path": "rules/China/Sources/China-v2fly-Domain.list",
-      "commit": "19e4bdad1caefe503c1bf247e44723f104ccf41f",
-      "commit_date": "2026-12-03T18:49:11Z",
+      "commit": "55dc4e33bf040bd05579923e306043714c3c18e8",
+      "commit_date": "2026-12-04T23:55:07Z",
       "license": "MIT",
       "status": "active",
       "bump": true,
-      "sha256": "3b58a52ee776a5f9a768b105de78e63ec3b2a593cd535dbcb66a3a40887c710d",
-      "bytes": 186433,
+      "sha256": "187a16fbaa268bdf1b4b49968dbb95f854a78df383fff003527db05cf818b870",
+      "bytes": 186333,
       "used_in": [
         "src/rules/16-remote-routing.list"
       ],
-      "pinned_at": "2026-12-04"
+      "pinned_at": "2026-12-07"
     },
     {
       "id": "china-domain",
