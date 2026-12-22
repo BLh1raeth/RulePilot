@@ -144,3 +144,10 @@ www.yccdn.com	REJECT	fail	V3.2.9: yccdn override removed
 img.yccdn.com	REJECT	fail	V3.2.9: yccdn override removed
 beacons2.gvt2.com	REJECT	fail	V3.2.9: exact REJECT added beside existing beacons
 beacons3.gvt2.com	REJECT	fail	V3.2.9: exact REJECT added beside existing beacons
+# --- V3.2.12 Apple Intelligence / ChatGPT extension ---
+api.smoot.apple.com	DIRECT	fail	V3.2.12 Siri search direct probe
+seed-sequoia.siri.apple.com	DIRECT	fail	V3.2.12 Siri auxiliary direct probe
+inference.issuer.apple.com	PROXY	fail	V3.2.12 PCC blind-signature probe
+openai-api.arkoselabs.com	PROXY	fail	V3.2.12 ChatGPT extension login captcha
+oaistatsig.com	PROXY	fail	V3.2.12 OpenAI feature flags
+openai.com.cdn.cloudflare.net	PROXY	fail	V3.2.12 OpenAI CDN alias
