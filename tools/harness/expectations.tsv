@@ -151,6 +151,8 @@ inference.issuer.apple.com	PROXY	fail	V3.2.12 PCC blind-signature probe
 openai-api.arkoselabs.com	PROXY	fail	V3.2.12 ChatGPT extension login captcha
 oaistatsig.com	PROXY	fail	V3.2.12 OpenAI feature flags
 openai.com.cdn.cloudflare.net	PROXY	fail	V3.2.12 OpenAI CDN alias
+gspe35-ssl.ls.apple.com	DIRECT	fail	V3.2.12 plan B non-probe location host stays direct
+gspe1-ssl.ls.apple.com	PROXY	fail	V3.2.12 plan B region probe via proxy
 # --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---
 ac.dun.163yun.com	DIRECT	fail	exceptions.tsv:4 compat-exception
 wanproxy.127.net	DIRECT	fail	exceptions.tsv:5 compat-exception
@@ -330,35 +332,37 @@ rp-probe.ropes.apple.com	PROXY	fail	exceptions.tsv:158 apple-region-proxy (suffi
 api-siri-prod.apple.com	PROXY	fail	exceptions.tsv:159 apple-region-proxy
 ss-cleanup-proxy-prod.us-east-1m.app.apple.com	PROXY	fail	exceptions.tsv:160 apple-region-proxy
 apple-relay.akamaized.net	PROXY	fail	exceptions.tsv:161 apple-region-proxy
-dnscheck.tools	PROXY	fail	exceptions.tsv:163 diagnostics-proxy
-rp-probe.dnscheck.tools	PROXY	fail	exceptions.tsv:163 diagnostics-proxy (suffix probe)
-browserleaks.com	PROXY	fail	exceptions.tsv:164 diagnostics-proxy
-rp-probe.browserleaks.com	PROXY	fail	exceptions.tsv:164 diagnostics-proxy (suffix probe)
-icanhazip.com	PROXY	fail	exceptions.tsv:165 diagnostics-proxy
-rp-probe.icanhazip.com	PROXY	fail	exceptions.tsv:165 diagnostics-proxy (suffix probe)
-ipify.org	PROXY	fail	exceptions.tsv:166 diagnostics-proxy
-rp-probe.ipify.org	PROXY	fail	exceptions.tsv:166 diagnostics-proxy (suffix probe)
-ipapi.co	PROXY	fail	exceptions.tsv:167 diagnostics-proxy
-rp-probe.ipapi.co	PROXY	fail	exceptions.tsv:167 diagnostics-proxy (suffix probe)
-lf3-effectcdn-tos.byteeffecttos.com	DIRECT	fail	exceptions.tsv:170 business-compat
-api5-hl.qishui.com	DIRECT	fail	exceptions.tsv:171 business-compat
-api.youpin898.com	DIRECT	fail	exceptions.tsv:172 business-compat
-pic.youpinimg.com	DIRECT	fail	exceptions.tsv:173 business-compat
-pic-bak1.youpinimg.com	DIRECT	fail	exceptions.tsv:174 business-compat
-api.c5game.com	DIRECT	fail	exceptions.tsv:175 business-compat
-imgheybox.max-c.com	DIRECT	fail	exceptions.tsv:176 business-compat
-img.zbt.com	DIRECT	fail	exceptions.tsv:177 business-compat
-resources.zbt.com	DIRECT	fail	exceptions.tsv:178 business-compat
-jstatic.3.cn	DIRECT	fail	exceptions.tsv:179 business-compat
-perfops.byte-test.com	DIRECT	fail	exceptions.tsv:180 business-compat
-rp-probe.fengkongcloud.com	DIRECT	fail	exceptions.tsv:186 business-compat (suffix probe)
-ecombdpage.com	DIRECT	fail	exceptions.tsv:188 business-compat
-rp-probe.ecombdpage.com	DIRECT	fail	exceptions.tsv:188 business-compat (suffix probe)
-getui.com	DIRECT	fail	exceptions.tsv:190 business-compat
-rp-probe.getui.com	DIRECT	fail	exceptions.tsv:190 business-compat (suffix probe)
-getui.net	DIRECT	fail	exceptions.tsv:191 business-compat
-rp-probe.getui.net	DIRECT	fail	exceptions.tsv:191 business-compat (suffix probe)
-gepush.com	DIRECT	fail	exceptions.tsv:192 business-compat
-rp-probe.gepush.com	DIRECT	fail	exceptions.tsv:192 business-compat (suffix probe)
-igexin.com	DIRECT	fail	exceptions.tsv:193 business-compat
-rp-probe.igexin.com	DIRECT	fail	exceptions.tsv:193 business-compat (suffix probe)
+ls.apple.com	DIRECT	fail	exceptions.tsv:164 apple-location-direct
+rp-probe.ls.apple.com	DIRECT	fail	exceptions.tsv:164 apple-location-direct (suffix probe)
+dnscheck.tools	PROXY	fail	exceptions.tsv:166 diagnostics-proxy
+rp-probe.dnscheck.tools	PROXY	fail	exceptions.tsv:166 diagnostics-proxy (suffix probe)
+browserleaks.com	PROXY	fail	exceptions.tsv:167 diagnostics-proxy
+rp-probe.browserleaks.com	PROXY	fail	exceptions.tsv:167 diagnostics-proxy (suffix probe)
+icanhazip.com	PROXY	fail	exceptions.tsv:168 diagnostics-proxy
+rp-probe.icanhazip.com	PROXY	fail	exceptions.tsv:168 diagnostics-proxy (suffix probe)
+ipify.org	PROXY	fail	exceptions.tsv:169 diagnostics-proxy
+rp-probe.ipify.org	PROXY	fail	exceptions.tsv:169 diagnostics-proxy (suffix probe)
+ipapi.co	PROXY	fail	exceptions.tsv:170 diagnostics-proxy
+rp-probe.ipapi.co	PROXY	fail	exceptions.tsv:170 diagnostics-proxy (suffix probe)
+lf3-effectcdn-tos.byteeffecttos.com	DIRECT	fail	exceptions.tsv:173 business-compat
+api5-hl.qishui.com	DIRECT	fail	exceptions.tsv:174 business-compat
+api.youpin898.com	DIRECT	fail	exceptions.tsv:175 business-compat
+pic.youpinimg.com	DIRECT	fail	exceptions.tsv:176 business-compat
+pic-bak1.youpinimg.com	DIRECT	fail	exceptions.tsv:177 business-compat
+api.c5game.com	DIRECT	fail	exceptions.tsv:178 business-compat
+imgheybox.max-c.com	DIRECT	fail	exceptions.tsv:179 business-compat
+img.zbt.com	DIRECT	fail	exceptions.tsv:180 business-compat
+resources.zbt.com	DIRECT	fail	exceptions.tsv:181 business-compat
+jstatic.3.cn	DIRECT	fail	exceptions.tsv:182 business-compat
+perfops.byte-test.com	DIRECT	fail	exceptions.tsv:183 business-compat
+rp-probe.fengkongcloud.com	DIRECT	fail	exceptions.tsv:189 business-compat (suffix probe)
+ecombdpage.com	DIRECT	fail	exceptions.tsv:191 business-compat
+rp-probe.ecombdpage.com	DIRECT	fail	exceptions.tsv:191 business-compat (suffix probe)
+getui.com	DIRECT	fail	exceptions.tsv:193 business-compat
+rp-probe.getui.com	DIRECT	fail	exceptions.tsv:193 business-compat (suffix probe)
+getui.net	DIRECT	fail	exceptions.tsv:194 business-compat
+rp-probe.getui.net	DIRECT	fail	exceptions.tsv:194 business-compat (suffix probe)
+gepush.com	DIRECT	fail	exceptions.tsv:195 business-compat
+rp-probe.gepush.com	DIRECT	fail	exceptions.tsv:195 business-compat (suffix probe)
+igexin.com	DIRECT	fail	exceptions.tsv:196 business-compat
+rp-probe.igexin.com	DIRECT	fail	exceptions.tsv:196 business-compat (suffix probe)

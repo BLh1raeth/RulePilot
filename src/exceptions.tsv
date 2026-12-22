@@ -159,6 +159,9 @@ module	kind	value	policy	expect	level	purpose	rationale	evidence	added
 04	DOMAIN	api-siri-prod.apple.com	PROXY		fail	apple-region-proxy		AppleFlow iOS 27+ Siri AI inference; owner approved	V3.2.12 2026-12-23
 04	DOMAIN	ss-cleanup-proxy-prod.us-east-1m.app.apple.com	PROXY		fail	apple-region-proxy		AppleFlow Clean Up exact host; owner approved	V3.2.12 2026-12-23
 04	DOMAIN	apple-relay.akamaized.net	PROXY		fail	apple-region-proxy		AppleFlow; SurgeRule; owner approved	V3.2.12 2026-12-23
+04	NOTE	V3.2.12 plan B: region probe gspe1-ssl via PROXY (ChatGPT extension region check failed on device with probe direct); other ls.apple.com hosts stay DIRECT. skip-proxy wildcard removed.				apple-region-proxy			
+04	DOMAIN	gspe1-ssl.ls.apple.com	PROXY		fail	apple-region-proxy		AppleFlow; on-device region check failure 2026-12-23; owner approved	V3.2.12 2026-12-23
+04	DOMAIN-SUFFIX	ls.apple.com	DIRECT		fail	apple-location-direct		keep non-probe Apple location/Maps hosts direct; owner approved	V3.2.12 2026-12-23
 05	MODULE	05 Diagnostics / explicit exit testing				diagnostics-proxy			
 05	DOMAIN-SUFFIX	dnscheck.tools	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01
 05	DOMAIN-SUFFIX	browserleaks.com	PROXY		fail	diagnostics-proxy		commit d1beff7	V3.2 2026-12-01

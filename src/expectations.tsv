@@ -151,3 +151,5 @@ inference.issuer.apple.com	PROXY	fail	V3.2.12 PCC blind-signature probe
 openai-api.arkoselabs.com	PROXY	fail	V3.2.12 ChatGPT extension login captcha
 oaistatsig.com	PROXY	fail	V3.2.12 OpenAI feature flags
 openai.com.cdn.cloudflare.net	PROXY	fail	V3.2.12 OpenAI CDN alias
+gspe35-ssl.ls.apple.com	DIRECT	fail	V3.2.12 plan B non-probe location host stays direct
+gspe1-ssl.ls.apple.com	PROXY	fail	V3.2.12 plan B region probe via proxy
