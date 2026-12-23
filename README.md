@@ -48,8 +48,10 @@ RulePilot 以 Creative Commons Attribution-ShareAlike 4.0 International（[CC BY
 - [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)：专项规则集（SteamCN、AdvertisingLite、GitHub、YouTube、Telegram、Google、China_Domain），GPL-2.0；仓库已归档，URL 固定到具体 commit，不视为持续维护的来源。
 - [poohyeban](https://github.com/poohyeban/shadowrocket-rules)：China-v2fly 国内域名列表，MIT（数据源 v2fly，MIT）；URL 固定到具体 commit，按脚本定期检查更新。
 - [Perfect Rules](https://github.com/n0de-sudo/Perfect-Rules)：架构参考。
+- [AppleFlow](https://github.com/Kianuni/AppleFlow)：Apple Intelligence / PCC / 中文 Siri 分流架构与实测参考（v1.0.3，2026-12-19），MIT。
+- [SurgeRule](https://github.com/legolasljl/SurgeRule)：Apple-AI 域名证据分级与排除清单的交叉校验参考；该仓库无许可证，未复制其内容，域名逐条独立溯源至 Apple 101555 等公开来源。
 
-本项目以 [CC BY-SA 4.0](LICENSE) 发布。Johnshall 广告规则的衍生内容（`rulesets/ads.list`）同样按 CC BY-SA 4.0 署名发布。blackmatrix7（GPL-2.0）与 poohyeban（MIT）的远程规则集通过固定 SHA 的 URL 引用，不在本仓库再分发，保留原许可证。来源、修订与许可证记录在 `src/remote-pins.json` 与 `src/rulesets/ads/upstream.json`。
+本项目以 [CC BY-SA 4.0](LICENSE) 发布。Johnshall 广告规则的衍生内容（`rulesets/ads.list`）同样按 CC BY-SA 4.0 署名发布。blackmatrix7（GPL-2.0）与 poohyeban（MIT）的远程规则集通过固定 SHA 的 URL 引用，不在本仓库再分发，保留原许可证。来源、修订与许可证记录在 `src/remote-pins.json` 与 `src/rulesets/ads/upstream.json`；Apple Intelligence 相关上游（AppleFlow、SurgeRule）的来源与许可证审查记录见 [docs/maintenance.md](docs/maintenance.md) 第 7 节。
 
 ## 隐私与反馈
 仅提交脱敏后的最小复现信息（必要域名、匹配策略、预期策略、客户端版本）。不要提交原始日志、完整 URL、节点凭据、订阅链接、证书或个人网络信息。静态测试不能替代真实客户端验证。

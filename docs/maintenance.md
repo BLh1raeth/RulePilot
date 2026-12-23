@@ -176,3 +176,34 @@ main 已开启分支保护（含管理员）。例行任务不能再直推 main�
 `replay` 接受 Shadowrocket SQLite 导出（表 `logging(url, ua, result, type, created)`）或 TSV/CSV（表头含 `host`，可选 `ip`、`observed`、`count`）。只读取主机名，URL 会被截成主机；`ROUTING` 全局模式记录计为 `excluded-global`，不计入误分流。
 
 **真实日志只能放在仓库外的本地路径，绝不提交**；测试只用 `tests/fixtures` 里的合成样例。CI 会拒绝被跟踪的 `.db/.sqlite/.log/.har/.pcap/.p12/.pem/.key` 文件。
+
+## 7. 上游来源与许可证审查记录
+
+### Apple Intelligence 分流（V3.2.12，2026-12-23 核查）
+
+背景：V3.2.12 的 Apple Intelligence / ChatGPT 扩展分流规则参考了 AppleFlow
+与 SurgeRule 两个社区项目。按 AGENTS.md「Upstream」要求，记录如下。
+
+#### AppleFlow
+- 来源：https://github.com/Kianuni/AppleFlow
+- 参考版本：v1.0.3（2026-12-19 更新；2026-12-22 方案调研时 271 stars）
+- 许可证：MIT（仓库根 LICENSE，Copyright (c) 2026 Kianuni，2026-12-23 核实）
+- 维护状态：活跃维护（2026-12 更新频繁）
+- 用途与审查结论：中文 Siri 直连 / PCC / ChatGPT 扩展分流架构与实测结论的
+  主要依据；未整表复制其规则文件，域名逐条与 Apple 官方文档 101555 交叉
+  核对后写入本仓库自有结构。MIT 允许再分发，保留署名即可（README「来源
+  与致谢」），本仓库 CC BY-SA 4.0 发布与之兼容。
+
+#### SurgeRule
+- 来源：https://github.com/legolasljl/SurgeRule （参考文件 Apple-AI.list）
+- 参考版本：2026-12-19 仍在更新（方案调研时记录）；无版本号
+- 许可证：**无许可证文件，README 亦无许可声明**（2026-12-23 核实：
+  LICENSE/LICENSE.md/LICENSE.txt/COPYING 均 404，README 无 license 字样）
+  → 默认版权保留，不可整表复制或再分发其列表与注释。
+- 维护状态：活跃（带校验脚本 scripts/validate_rulesets.py）
+- 用途与审查结论：仅作交叉校验与反面排除对照（证据分级、负向排除清单），
+  未复制其文件内容；V3.2.12 中每条域名均可独立溯源至 Apple 101555、
+  AppleFlow（MIT）、v2fly/hagezi 等公开来源或本仓库既有规则，域名本身为
+  事实性信息。`src/exceptions.tsv` 证据列中「SurgeRule」字样表示交叉核对
+  来源，不构成对其受版权保护表达的再分发。若将来要直接引用其列表内容，
+  须先取得作者许可或等其补许可证。
