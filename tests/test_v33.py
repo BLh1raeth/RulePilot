@@ -62,7 +62,14 @@ class BuildTests(unittest.TestCase):
                 continue
             cur = general(build.render(tgt).decode())
             for k in keys:
-                self.assertEqual(cur.get(k), base[k], '%s %s' % (name, k))
+                if k == ('[General]', 'skip-proxy'):
+                    # V3.2.12 plan B (owner approved): only reviewed change is
+                    # dropping the *.ls.apple.com wildcard so the gspe1-ssl
+                    # region probe can be routed by [Rule]; all else identical.
+                    expect = base[k].replace(', *.ls.apple.com', '')
+                    self.assertEqual(cur.get(k), expect, '%s %s' % (name, k))
+                else:
+                    self.assertEqual(cur.get(k), base[k], '%s %s' % (name, k))
 
 
 class DiffTests(unittest.TestCase):

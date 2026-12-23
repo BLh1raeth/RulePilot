@@ -17,3 +17,9 @@ ts.itunes.apple.com	PROXY	DIRECT	V3.2.10: Apple media host; owner approved
 .igexin.com	REJECT	DIRECT	V3.2.10: Getui push SDK, owner chose compatibility
 amp-api.podcasts.apple.com	PROXY	DIRECT	V3.2.11: Apple Podcasts catalog/API host, exact only; owner approved
 podcasts.itunes.apple.com	PROXY	DIRECT	V3.2.11: legacy Apple Podcasts host, exact only; owner approved
+.guzzoni.apple.com	PROXY	DIRECT	V3.2.12: Mandarin Siri core gateway direct; owner approved
+.smoot.apple.com	PROXY	DIRECT	V3.2.12: Siri/Spotlight search direct; owner approved
+.siri.apple.com	PROXY	DIRECT	V3.2.12: Siri auxiliary direct (aligns with skip-proxy); owner approved
+sequoia.apple.com	PROXY	DIRECT	V3.2.12: Siri NL exact direct (aligns with skip-proxy); owner approved
+dejavu.apple.com	PROXY	DIRECT	V3.2.12: Siri speech helper exact direct; owner approved
+.ls.apple.com	PROXY	DIRECT	V3.2.12 plan B: keep non-probe Apple location/Maps hosts direct after removing skip-proxy wildcard; owner approved
