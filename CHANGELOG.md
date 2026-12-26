@@ -1,6 +1,10 @@
 # Changelog
 
 
+## V3.2.13 preview — 2026-12-27 (owner approved)
+- Add `DOMAIN-SUFFIX,5eplay.com,DIRECT` (module 13, next to C5GAME/IGXE/BUFF/YouPin). 5EPlay (mainland CS platform: portal, arena download, event data center, app API) previously had no explicit rule and fell through to FINAL,PROXY, with only the GEOIP,CN fallback in between — unreliable because its Alibaba Cloud CDN IPs geolocate outside CN. One suffix covers all subdomains.
+- Stacked on PR #8 (V3.2.12 Apple Intelligence routing); merge after #8. Match servers (Windows client, IP/UDP) are out of scope for phone routing.
+
 ## V3.2.12 preview — 2026-12-23 (owner approved)
 - Apple Intelligence / ChatGPT extension routing: Mandarin Siri and search hosts (`guzzoni.apple.com`, `smoot.apple.com`, `siri.apple.com`, `sequoia.apple.com`, `dejavu.apple.com`) are now explicit DIRECT (module 02); previously they fell through to FINAL,PROXY.
 - PCC / extension relays (module 04): `apple-relay.{apple.com,cloudflare.com,fastly-edge.com}` widened from exact DOMAIN to DOMAIN-SUFFIX; added `apple-relay.mask.apple-dns.net`, `issuer.apple.com`, `ropes.apple.com`, `api-siri-prod.apple.com`, exact Clean Up host `ss-cleanup-proxy-prod.us-east-1m.app.apple.com`, and `apple-relay.akamaized.net`, all PROXY. `cp4.cloudflare.com` and `mask*.icloud.com` unchanged.

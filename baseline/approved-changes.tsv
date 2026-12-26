@@ -23,3 +23,4 @@ podcasts.itunes.apple.com	PROXY	DIRECT	V3.2.11: legacy Apple Podcasts host, exac
 sequoia.apple.com	PROXY	DIRECT	V3.2.12: Siri NL exact direct (aligns with skip-proxy); owner approved
 dejavu.apple.com	PROXY	DIRECT	V3.2.12: Siri speech helper exact direct; owner approved
 .ls.apple.com	PROXY	DIRECT	V3.2.12 plan B: keep non-probe Apple location/Maps hosts direct after removing skip-proxy wildcard; owner approved
+.5eplay.com	PROXY	DIRECT	V3.2.13: 5EPlay mainland CS platform (portal/arena/event/app API on one root domain); previously fell through to FINAL,PROXY with only GEOIP,CN fallback on Alibaba Cloud CDN IPs; owner approved

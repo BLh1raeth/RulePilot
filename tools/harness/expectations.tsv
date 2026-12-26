@@ -153,6 +153,8 @@ oaistatsig.com	PROXY	fail	V3.2.12 OpenAI feature flags
 openai.com.cdn.cloudflare.net	PROXY	fail	V3.2.12 OpenAI CDN alias
 gspe35-ssl.ls.apple.com	DIRECT	fail	V3.2.12 plan B non-probe location host stays direct
 gspe1-ssl.ls.apple.com	PROXY	fail	V3.2.12 plan B region probe via proxy
+www.5eplay.com	DIRECT	fail	V3.2.13 5EPlay portal direct
+arena.5eplay.com	DIRECT	fail	V3.2.13 5EPlay arena direct
 # --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---
 ac.dun.163yun.com	DIRECT	fail	exceptions.tsv:4 compat-exception
 wanproxy.127.net	DIRECT	fail	exceptions.tsv:5 compat-exception
