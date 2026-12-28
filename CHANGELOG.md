@@ -1,6 +1,9 @@
 # Changelog
 
 
+## V3.2.15 preview — 2026-12-28 (owner approved)
+- Anti-audit queue item 2 (H3b): bump china-v2fly pin 19e4bdad (2026-12-03) -> 21e040e4 (2026-12-25), 6,847 -> 6,857 entries. Policy changes from the bump are registered in approved-changes.tsv after per-change review.
+
 ## V3.2.14 preview — 2026-12-28 (owner approved)
 - Anti-audit queue item 1 (H3a+L1): explicit DIRECT for mainland services verified falling through to FINAL,PROXY — gaming wmpvp.com, 5ewin.com, b5csgo.com, keylol.com, uu898.com (module 13); services 123684.com, 123865.com, mastergo.com, js.design, stepfun.com, flomoapp.com, processon.com, guahao.com, mixue.com, chabaidao.com, chagee.com, leapmotor.com, ugreen.com, cubox.pro, modao.cc, cloudquickpass.com, jielong.com, img898.com, codebuddy.work (module 15).
 - Remove Amap typo autonav.com (module 15); correct autonavi.com already DIRECT via China-v2fly.

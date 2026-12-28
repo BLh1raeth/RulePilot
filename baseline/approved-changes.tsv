@@ -49,3 +49,16 @@ dejavu.apple.com	PROXY	DIRECT	V3.2.12: Siri speech helper exact direct; owner ap
 .img898.com	PROXY	DIRECT	V3.2.14: mainland service had no explicit rule, fell through to FINAL,PROXY (harness verified 2026-12-28); owner approved audit queue
 .codebuddy.work	PROXY	DIRECT	V3.2.14: mainland service had no explicit rule, fell through to FINAL,PROXY (harness verified 2026-12-28); owner approved audit queue
 .autonav.com	DIRECT	PROXY	V3.2.14: typo of autonavi.com (Amap), dead rule removed; owner approved audit queue
+.appmiaoda.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.flashcat.cloud	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.flashduty.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.geevisit.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.gsensebot.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.moark.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.qingtingfm.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.tabbit.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.unisound.com	PROXY	DIRECT	V3.2.15: china-v2fly bump 21e040e4 adds mainland domain; reviewed individually
+.dt.dbankcloud.ru	DIRECT	PROXY	V3.2.15: china-v2fly bump 21e040e4: Huawei Cloud RU removed upstream; reviewed individually
+.htrace.wetvinfo.com	DIRECT	PROXY	V3.2.15: china-v2fly bump 21e040e4: WeTV overseas tracking removed upstream; reviewed individually
+.qwen.ai	DIRECT	PROXY	V3.2.15: china-v2fly bump 21e040e4: Qwen international removed upstream; mainland qwen.com stays local DIRECT; reviewed individually
+.qwenlm.ai	DIRECT	PROXY	V3.2.15: china-v2fly bump 21e040e4: Qwen international removed upstream; reviewed individually
