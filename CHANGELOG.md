@@ -1,6 +1,12 @@
 # Changelog
 
 
+## V3.2.16 preview — 2026-12-29 (owner approved)
+- Anti-audit queue item 3 (H1): retire archived `blackmatrix7/ios_rule_script` `China_Domain.list` (`DOMAIN-SET`, 3,689 entries) from module 16 and remove its `china-domain` pin from `src/remote-pins.json`. 3,251 entries (88.1%) were already covered with the same policy by `China-v2fly`, local modules 12–15, or `.cn` fallback; the remaining 438 net-effective entries mixed mainland services with overseas services, cross-border editions, shared CDNs/clouds, academic publishers, PT trackers, egress checks, and dead/typo domains.
+- Salvaged 30 clear mainland services as local rules at the end of module 16, keeping the exact precedence the remote set had (5 gaming/video: `acfun.tv`, `acplay.net`, `dandanplay.com`, `g-cores.com`, `iyingdi.com`; 25 domestic services: `12306.com`, `alibabacloud.com`, `alicloud.com`, `cmechina.net`, `cz88.net`, `deepin.io`, `deepin.org`, `docschina.org`, `ecitic.net`, `eudic.net`, `flyert.com`, `frdic.com`, `godic.net`, `haoyisheng.com`, `hostbuf.com`, `lizhi.io`, `luckincdn.com`, `luckincoffee.com`, `meishij.net`, `mubu.com`, `tophub.today`, `travelsky.com`, `xinshipu.com`, `xitek.com`, `zhangle.com`).
+- Dropped 408 net-effective entries (registered per-entry with category in `baseline/approved-changes.tsv`), including shared CDNs/clouds (`akadns.net`, `aaplimg.com`, `windows.net`, `bstatic.com`, `trellocdn.com`), overseas/cross-border services (`bilibili.tv`, `biliintl.com`, `iq.com`, `tiktokd.net`, `trip.com`, overseas ICBC/AlibabaCloud/Ctrip/JD/Tmall branches), overseas vendors (`microsoftonline.com`, `office.com`, `outlook.com`, `visualstudio.com`, `sony.com`, `xbox.com`), academic publishers (`ieee.org`, `nature.com`, `springer.com`, `sciencedirect.com`), PT trackers, egress checks (`whatismyip.com`, `ip.la`), dead/typo/piracy domains (`rj.m.taobao.co`, `origin-a.akamaihd.ne`, `mobike.com`, `startssl.com`), and 53 uncertain/low-confidence entries.
+- DNS, IPv6, MITM, and other remote sets unchanged.
+
 ## V3.2.15 preview — 2026-12-28 (owner approved)
 - Anti-audit queue item 2 (H3b): bump china-v2fly pin 19e4bdad (2026-12-03) -> 21e040e4 (2026-12-25), 6,847 -> 6,857 entries. Policy changes from the bump are registered in approved-changes.tsv after per-change review.
 

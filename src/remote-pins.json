@@ -133,25 +133,6 @@
         "src/rules/16-remote-routing.list"
       ],
       "pinned_at": "2026-12-28"
-    },
-    {
-      "id": "china-domain",
-      "kind": "DOMAIN-SET",
-      "policy": "DIRECT",
-      "repo": "blackmatrix7/ios_rule_script",
-      "branch": "master",
-      "path": "rule/Shadowrocket/China/China_Domain.list",
-      "commit": "4448e02fd1149a51f9291ba89e259d8d1ed512a7",
-      "commit_date": "2026-06-21T18:41:08Z",
-      "license": "GPL-2.0",
-      "status": "archived",
-      "bump": false,
-      "sha256": "d35eec789ae09a6d2b6dd48ed2c52d6d811f433b1e73a92b2f9246b778fa7923",
-      "bytes": 51067,
-      "used_in": [
-        "src/rules/16-remote-routing.list"
-      ],
-      "pinned_at": "2026-12-04"
     }
   ]
 }

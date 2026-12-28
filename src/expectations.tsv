@@ -161,3 +161,10 @@ www.123684.com	DIRECT	fail	V3.2.14 mainland gap fix
 www.guahao.com	DIRECT	fail	V3.2.14 mainland gap fix
 autonavi.com	DIRECT	warn	V3.2.14 mainland gap fix
 www.5ewin.com	DIRECT	fail	V3.2.14 mainland gap fix
+# --- V3.2.16 retire China_Domain ---
+www.luckincoffee.com	DIRECT	fail	V3.2.16 salvaged from retired China_Domain
+tophub.today	DIRECT	fail	V3.2.16 salvaged from retired China_Domain
+www.acfun.tv	DIRECT	fail	V3.2.16 salvaged from retired China_Domain
+www.bilibili.tv	PROXY	fail	V3.2.16 retired China_Domain: overseas Bilibili
+login.microsoftonline.com	PROXY	fail	V3.2.16 retired China_Domain: Microsoft auth
+www.whatismyip.com	PROXY	fail	V3.2.16 retired China_Domain: egress IP check

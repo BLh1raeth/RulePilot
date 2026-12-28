@@ -126,7 +126,7 @@ python3 scripts/build.py && python3 scripts/check_pins.py
 
 | 远程集 | 仓库状态 | 许可证 | 策略 |
 |---|---|---|---|
-| blackmatrix7 SteamCN / AdvertisingLite / GitHub / YouTube / Telegram / Google / China_Domain | ios_rule_script **已归档** | GPL-2.0 | URL 已固定到各文件最后一次修改的 commit；`bump: false`，例行任务不得自动升级。长期需替换为维护中的来源（单独做覆盖与许可证对比） |
+| blackmatrix7 SteamCN / AdvertisingLite / GitHub / YouTube / Telegram / Google | ios_rule_script **已归档** | GPL-2.0 | URL 已固定到各文件最后一次修改的 commit；`bump: false`，例行任务不得自动升级。长期需替换为维护中的来源（单独做覆盖与许可证对比）；原 `China_Domain` 已于 V3.2.16 下线 |
 | poohyeban China-v2fly-Domain | 活跃（每日更新） | MIT（数据源 v2fly，MIT） | URL 已固定到 commit；`bump: true`。国内新域名要等例行 bump PR 合并后才生效 |
 
 ### 检查与升级（bump）

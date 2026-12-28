@@ -25,7 +25,7 @@ src/tail.conf                       [URL Rewrite] + [MITM] (disabled)
 6. 08 ad snapshot (pinned `rulesets/ads.list`), 10 AdvertisingLite.
 7. 11 overseas AI/communication/media/developer (incl. Steam PROXY lines).
 8. 12-15 domestic modules.
-9. 16 remote routing supplements (GitHub/YouTube/Telegram/Google PROXY, China-v2fly, China_Domain DIRECT).
+9. 16 remote routing supplements (GitHub/YouTube/Telegram/Google PROXY, China-v2fly DIRECT).
 10. 17 IP rules (no-resolve), GEOIP, 18 FINAL.
 
 Preview keeps the historical order (00-18). Each must-precede relation is listed with its evidence in `order_constraints` and enforced by the build; the canary order has a policy diff of 0 against preview.

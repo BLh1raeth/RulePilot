@@ -45,7 +45,7 @@ RulePilot 以 Creative Commons Attribution-ShareAlike 4.0 International（[CC BY
 
 ## 来源与致谢
 - [Johnshall](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever)（Moshel 与 Johnshall）：原型的基础与广告规则来源，CC BY-SA 4.0。
-- [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)：专项规则集（SteamCN、AdvertisingLite、GitHub、YouTube、Telegram、Google、China_Domain），GPL-2.0；仓库已归档，URL 固定到具体 commit，不视为持续维护的来源。
+- [blackmatrix7](https://github.com/blackmatrix7/ios_rule_script)：专项规则集（SteamCN、AdvertisingLite、GitHub、YouTube、Telegram、Google），GPL-2.0；仓库已归档，URL 固定到具体 commit，不视为持续维护的来源（原 `China_Domain` 已于 V3.2.16 下线）。
 - [poohyeban](https://github.com/poohyeban/shadowrocket-rules)：China-v2fly 国内域名列表，MIT（数据源 v2fly，MIT）；URL 固定到具体 commit，按脚本定期检查更新。
 - [Perfect Rules](https://github.com/n0de-sudo/Perfect-Rules)：架构参考。
 - [AppleFlow](https://github.com/Kianuni/AppleFlow)：Apple Intelligence / PCC / 中文 Siri 分流架构与实测参考（v1.0.3，2026-12-19），MIT。
