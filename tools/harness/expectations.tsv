@@ -160,6 +160,7 @@ www.keylol.com	DIRECT	fail	V3.2.14 mainland gap fix
 www.123684.com	DIRECT	fail	V3.2.14 mainland gap fix
 www.guahao.com	DIRECT	fail	V3.2.14 mainland gap fix
 autonavi.com	DIRECT	warn	V3.2.14 mainland gap fix
+www.5ewin.com	DIRECT	fail	V3.2.14 mainland gap fix
 # --- generated from src/exceptions.tsv by scripts/build.py; do not edit below ---
 ac.dun.163yun.com	DIRECT	fail	exceptions.tsv:4 compat-exception
 wanproxy.127.net	DIRECT	fail	exceptions.tsv:5 compat-exception
