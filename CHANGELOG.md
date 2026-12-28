@@ -1,6 +1,11 @@
 # Changelog
 
 
+## V3.2.14 preview — 2026-12-28 (owner approved)
+- Anti-audit queue item 1 (H3a+L1): explicit DIRECT for mainland services verified falling through to FINAL,PROXY — gaming wmpvp.com, 5ewin.com, b5csgo.com, keylol.com, uu898.com (module 13); services 123684.com, 123865.com, mastergo.com, js.design, stepfun.com, flomoapp.com, processon.com, guahao.com, mixue.com, chabaidao.com, chagee.com, leapmotor.com, ugreen.com, cubox.pro, modao.cc, cloudquickpass.com, jielong.com, img898.com, codebuddy.work (module 15).
+- Remove Amap typo autonav.com (module 15); correct autonavi.com already DIRECT via China-v2fly.
+- Skipped cross-border/uncertain futunn.com, xpeng.com, aito.auto (also FINAL,PROXY; decide by actual use).
+
 ## V3.2.13 preview — 2026-12-27 (owner approved)
 - Add `DOMAIN-SUFFIX,5eplay.com,DIRECT` (module 13, next to C5GAME/IGXE/BUFF/YouPin). 5EPlay (mainland CS platform: portal, arena download, event data center, app API) previously had no explicit rule and fell through to FINAL,PROXY, with only the GEOIP,CN fallback in between — unreliable because its Alibaba Cloud CDN IPs geolocate outside CN. One suffix covers all subdomains.
 - Stacked on PR #8 (V3.2.12 Apple Intelligence routing); merge after #8. Match servers (Windows client, IP/UDP) are out of scope for phone routing.
