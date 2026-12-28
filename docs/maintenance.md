@@ -196,7 +196,7 @@ main 已开启分支保护（含管理员）。例行任务不能再直推 main�
 
 #### SurgeRule
 - 来源：https://github.com/legolasljl/SurgeRule （参考文件 Apple-AI.list）
-- 参考版本：2026-12-19 仍在更新（方案调研时记录）；无版本号
+- 参考版本：无版本号；审查 revision 为 commit a18f5be10cceae460a9db567e010047a91330540（2026-12-19，方案调研 2026-12-22 时的最新提交），参考文件 permalink：https://github.com/legolasljl/SurgeRule/blob/a18f5be10cceae460a9db567e010047a91330540/Apple-AI.list
 - 许可证：**无许可证文件，README 亦无许可声明**（2026-12-23 核实：
   LICENSE/LICENSE.md/LICENSE.txt/COPYING 均 404，README 无 license 字样）
   → 默认版权保留，不可整表复制或再分发其列表与注释。
